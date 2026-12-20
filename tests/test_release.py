@@ -47,6 +47,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(release.misplaced_tags(["v5.0.0", "alpha--v1.0.0"], {"v5.0.0": "old", "alpha--v1.0.0": "head"}, "head"), ["v5.0.0"])
         self.assertEqual(release.misplaced_tags(["v5.0.0"], {}, "head"), [])
 
+    def test_the_release_tag_is_checked_even_when_it_is_already_on_the_remote(self) -> None:
+        # a rerun after the tags were pushed but main advanced: nothing is left to push, yet v5.0.0 is on an older commit
+        checked = release.tags_that_must_match_head("5.0.0", [])
+        self.assertEqual(checked, ["v5.0.0"])
+        self.assertEqual(release.misplaced_tags(checked, {"v5.0.0": "old"}, "head"), ["v5.0.0"])
+        # an unchanged plugin's older tag is not checked unless it is about to be pushed
+        self.assertEqual(release.tags_that_must_match_head("5.0.0", ["v5.0.0", "alpha--v1.0.0"]), ["v5.0.0", "alpha--v1.0.0"])
+
     def test_the_newest_changelog_entry_gives_the_version_name_and_body(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             version, name, body = release.changelog_top(tree(directory))

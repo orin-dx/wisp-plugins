@@ -48,6 +48,14 @@ class StatisticsTests(unittest.TestCase):
             analysis.EXACT_WILCOXON_LIMIT = 60
         self.assertLess(abs(exact - approximate), 0.05)
 
+    def test_wilcoxon_normal_approximation_corrects_the_variance_for_ties(self) -> None:
+        # 41 differences of +1 and 23 of -1 all tie, so the test reduces to the sign test
+        # (exact p about 0.033). The untied variance gave p about 0.051 here.
+        differences = [1] * 41 + [-1] * 23
+        approximate = analysis.wilcoxon_signed_rank(differences)
+        self.assertLess(approximate, 0.05)
+        self.assertLess(abs(approximate - analysis.sign_test(41, 23)), 0.01)
+
     def test_cohen_kappa(self) -> None:
         self.assertAlmostEqual(analysis.cohen_kappa([(1, 1), (1, 0), (0, 0), (0, 0)]), 0.5)
         self.assertEqual(analysis.cohen_kappa([(1, 1), (0, 0)]), 1.0)

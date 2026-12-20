@@ -76,7 +76,7 @@ def wilcoxon_signed_rank(differences: list[float]) -> float:
     observed = sum(rank for rank, value in zip(ranks, values) if value > 0)
     if n > EXACT_WILCOXON_LIMIT:
         mean = n * (n + 1) / 4
-        deviation = math.sqrt(n * (n + 1) * (2 * n + 1) / 24)
+        deviation = math.sqrt(sum(rank * rank for rank in ranks) / 4)  # equals n(n+1)(2n+1)/24 without ties
         z = (abs(observed - mean) - 0.5) / deviation
         return min(1.0, math.erfc(z / math.sqrt(2)))
     doubled = [round(2 * rank) for rank in ranks]  # half-integer ranks become integers

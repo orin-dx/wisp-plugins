@@ -41,9 +41,18 @@ def split_tags(planned: list[tuple[str, str]], local: set[str], remote: set[str]
     return to_create, to_push
 
 
-def misplaced_tags(to_push: list[str], local_commits: dict[str, str], head: str) -> list[str]:
-    """Tags a rerun would push that exist locally but point at a commit other than `head`."""
-    return [tag for tag in to_push if tag in local_commits and local_commits[tag] != head]
+def misplaced_tags(tags: list[str], local_commits: dict[str, str], head: str) -> list[str]:
+    """Tags among `tags` that exist locally but point at a commit other than `head`."""
+    return [tag for tag in tags if tag in local_commits and local_commits[tag] != head]
+
+
+def tags_that_must_match_head(version: str, to_push: list[str]) -> list[str]:
+    """Tags whose commit must be HEAD: the release tag, even when it is already on the remote, and every tag a rerun pushes.
+
+    Plugin tags for versions this release did not change legitimately sit on older commits, so they are not checked
+    unless they are about to be pushed.
+    """
+    return list(dict.fromkeys([f"v{version}", *to_push]))
 
 
 def changelog_top(root: Path) -> tuple[str, str, str]:
@@ -82,13 +91,18 @@ def main(argv: list[str]) -> int:
     planned = tags_to_create(ROOT, set())
     to_create, to_push = split_tags(planned, local, remote)
     head = run("/usr/bin/git", "rev-parse", "HEAD")
-    local_commits = {tag: run("/usr/bin/git", "rev-list", "-n", "1", tag) for tag in to_push if tag in local}
-    stale = misplaced_tags(to_push, local_commits, head)
+    checked = tags_that_must_match_head(version, to_push)
+    local_commits = {tag: run("/usr/bin/git", "rev-list", "-n", "1", tag) for tag in checked if tag in local}
+    stale = misplaced_tags(checked, local_commits, head)
     if stale:
-        raise SystemExit(
-            f"unpushed local tag(s) point at an older commit than HEAD: {', '.join(stale)}. "
-            "Delete them with `git tag -d <tag>` and rerun, so the release is cut from the commit you checked."
-        )
+        pushed = [tag for tag in stale if tag in remote]
+        unpushed = [tag for tag in stale if tag not in remote]
+        advice = []
+        if pushed:
+            advice.append(f"{', '.join(pushed)} already on the remote at an older commit; bump the version and changelog so this commit releases under a new tag")
+        if unpushed:
+            advice.append(f"{', '.join(unpushed)} only local at an older commit; delete with `git tag -d <tag>` and rerun")
+        raise SystemExit("tag(s) point at a commit other than HEAD: " + "; ".join(advice) + ".")
     notes = args.notes or (ROOT / "docs" / "releases" / f"v{version}.md")
     if not notes.is_file():
         notes = None
