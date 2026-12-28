@@ -3,7 +3,7 @@
   "checkpoint_id": "01MAXGBAHJDBX0KMFW3578C73B",
   "strategy": "manual-commit",
   "branch": "feat/v5-cross-harness-install",
-  "checkpoints_count": 1,
+  "checkpoints_count": 2,
   "files_touched": [
     ".github/workflows/validate.yml",
     "README.md",
@@ -33,22 +33,28 @@
       "transcript": "/0/full.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": ""
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": ""
     }
   ],
   "token_usage": {
-    "input_tokens": 96835,
+    "input_tokens": 255028,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 1078858,
-    "output_tokens": 17656,
-    "api_call_count": 19
+    "cache_read_tokens": 3041941,
+    "output_tokens": 61228,
+    "api_call_count": 41
   },
   "redaction": {
-    "replacements": 24,
+    "replacements": 25,
     "layers": {
       "betterleaks": 0,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 0,
+      "credential_value": 1,
       "credentialed_uri": 0,
       "entropy": 24,
       "key_context": 0,
