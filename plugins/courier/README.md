@@ -34,13 +34,18 @@ When a commit, a PR description or a changeset needs writing, invoke the matchin
 
 ## Install
 
-**Claude Code** — add the marketplace once, then install by ID:
+**Claude Code** — add the marketplace once, then install by ID (or install directly in one command):
 ```
 /plugin marketplace add orin-dx/wisp-plugins
 /plugin install courier
 ```
+Or one step: `/plugin install courier --marketplace orin-dx/wisp-plugins`.
 
-**AGY** — installs the full repo; see the [root README](../../README.md#install) for instructions.
+**AGY** — install the generated bundle directly, or use `agy-plugins-cli` (see the [root README](../../README.md#antigravity-agy)):
+```bash
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/courier
+```
+Or `agy-plugin add courier@wisp-plugins`.
 
 **Codex** — see the [root Codex setup](../../README.md#codex), then run `codex plugin add courier@wisp-plugins`.
 

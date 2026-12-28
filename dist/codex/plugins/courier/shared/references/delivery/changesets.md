@@ -2,79 +2,67 @@
 
 ## Outcome
 
-Record one user-visible outcome in `changeset@3` so release tooling can preserve its meaning and calculate semver without reinterpreting prose. See `shared/schemas/changeset@3.json`.
+Record one user-visible outcome in `changeset@3` so release tooling preserves meaning and computes semver without reinterpreting prose. See `shared/schemas/changeset@3.json`.
 
 ## Consumer impact
 
 | Value | Use when |
 | :--- | :--- |
-| `behavior-change` | Existing observable behavior changes for a consumer |
-| `new-capability` | A consumer can do something new |
+| `behavior-change` | Existing observable consumer behavior changes |
+| `new-capability` | Consumers gain a new capability |
 | `internal-only` | No behavior changes outside the repository |
 
 `release-summarizer` omits `internal-only` entries from consumer release notes.
 
 ## Topic boundary
 
-Use one changeset per user-visible outcome, not per pull request or commit. Use these signals in priority order:
+Write one changeset per user-visible outcome, not per PR or commit, using these signals in priority order:
 
-1. A shared linked requirement, spec, or plan defines one scope.
-2. The author explicitly identifies a coordinated delivery scope.
+1. A shared requirement, spec, or plan defines one scope.
+2. The author identifies a coordinated delivery scope.
 3. The live diff shows one part exists because of another.
 
-Do not split one outcome by package or file count. Do not bundle changes that could ship independently merely because they share a branch. When the boundary remains uncertain, state the ambiguity in `reasoning` and prefer the split that preserves accurate impact classification.
-
-Verify `consumer_impact`, `semver_impact`, changed files, tests, and criteria evidence against that outcome's own diff slice.
+Never split one outcome by package or file count, and never bundle independent changes merely because they share a branch. If uncertain, record the ambiguity in `reasoning` and split to keep impact classification accurate. Verify `consumer_impact`, `semver_impact`, files, tests, and evidence against that outcome's own diff slice.
 
 ## Disposition
 
 | `disposition` | Use when |
 | :--- | :--- |
-| `new` | A consumer-visible outcome has no unreleased entry yet |
-| `update-existing` | The change extends an outcome an unreleased entry already describes; name it in `updates` and write the full updated entry |
-| `none` | No consumer sees it, or it fixes something not yet released; `summary` says why |
+| `new` | Consumer-visible outcome has no unreleased entry yet |
+| `update-existing` | Extends an unreleased entry; name it in `updates` and write the full updated entry |
+| `none` | Invisible to consumers or fixes an unreleased change; `summary` explains why |
 
 ## Semver
 
 | Change | Impact |
 | :--- | :--- |
-| Documentation or self-description only | `none` |
-| Internal refactor or test-only change | `none` |
+| Docs, self-description, internal refactor, or test-only | `none` |
 | Bug fix in runtime agent or skill behavior | `patch` |
-| New optional schema field | `minor` |
-| New schema or skill | `minor` |
-| New plugin | `minor` |
-| New CLI flag, command, or option with a default that keeps current behavior | `minor` |
-| Changed CLI output, exit code, or default that scripts or readers already depend on | `major` |
-| New optional field in a serialized file or machine-readable output | `minor` |
+| New optional schema field, new schema, skill, or plugin | `minor` |
+| New CLI flag, command, or option whose default preserves current behavior | `minor` |
+| Changed CLI output, exit code, or default that scripts or readers depend on | `major` |
+| New optional field in a serialized file or machine-readable output, or new format | `minor` |
 | Removed, renamed, or newly required field in a serialized file or output | `major` |
-| New serialized file or output format | `minor` |
-| Removed or renamed schema field | `major`; create a new schema version |
+| Removed or renamed schema field (requires a new schema version) | `major` |
 | Renamed plugin ID or incompatible consumer behavior | `major` |
 
-The release version is the highest `semver_impact` among included changesets. Classification comes from the structured field, not wording intensity.
+Release version is `max(semver_impact)` across included changesets; classification comes from the structured field, not prose tone.
 
 ## Breaking changes
 
-Each breaking entry states:
-
-- Old behavior.
-- New behavior.
-- Required consumer action.
-
-Do not call an internal implementation change breaking unless it changes a supported consumer contract.
+State old behavior, new behavior, and required consumer action. Never mark an internal change breaking unless a supported consumer contract changes.
 
 ## Entry shape
 
-Changesets become the project's changelog, so write for the people who use it, not the implementer. A repository's own mechanics (its `.changeset/` format, CLI, package naming) win; this shape is the default style.
+Changesets become the changelog; write for users, not implementers. Repository-specific mechanics (`.changeset/`, CLI, package names) take precedence; otherwise use this shape:
 
-- Open with a **bold lead-in** naming the change as the user sees it, then one line on its value: what they can now do or what changed for them.
-- Then short bullets in this order: why it matters, how to adopt it (commands, configuration, migration), limits they will hit. Sub-bullets carry detail.
-- Group a longer entry under bold labels such as **Upgrading** or **Scripting**. No `#` headings; the changelog supplies those.
-- Put a breaking change in its own paragraph starting `**Breaking:**` (old behavior, new behavior, what to do), and a step users must take in one starting `**Action:**`. Not inside a bullet: release tools such as Callisto list these only when they start a paragraph.
-- One idea per bullet. A one-line entry is correct when that is all there is. Name the visible thing (a link, a flag, a field); "identifies" or "supports" says nothing.
+- Open with a **bold lead-in** naming the visible change, then one line on user value.
+- Follow with short bullets in order: why it matters, how to adopt (commands, config, migration), and limits. Sub-bullets hold detail.
+- Group longer entries under bold labels (`**Upgrading**`, `**Scripting**`), never `#` headings.
+- Put breaking changes in a standalone paragraph starting `**Breaking:**` (old, new, action) and required steps in one starting `**Action:**`—never inside a bullet, because tools like Callisto only extract paragraph-level markers.
+- One idea per bullet; a single line is fine when sufficient. Name concrete things (flag, link, field) rather than vague verbs ("supports", "identifies").
 
-Bad: `Adds an optional pr field to the preview file and links changes to PRs.` No visible thing, no value, no limit.
+Bad: `Adds an optional pr field to the preview file and links changes to PRs.`
 
 Good:
 
@@ -88,17 +76,17 @@ Good:
 
 ## Voice
 
-Lead with observable consumer impact. Include a reason when it changes understanding or action. Omit internal agent, file, and implementation detail unless the consumer must know it. State limitations and migration work directly. Full standard: `shared/references/authoring/voice.md`.
+Lead with observable consumer impact; omit internal agent or file detail unless consumers need it. State limits and migration steps directly. Full standard: `shared/references/authoring/voice.md`.
 
 ## Changeset, commit, and release note
 
 | Artifact | Reader | Focus |
 | :--- | :--- | :--- |
-| Commit | Maintainer reading history | Technical outcome and non-obvious reason |
-| Changeset | Package consumer and release tooling | Observable impact and semver |
-| Release note | Consumer deciding whether or how to upgrade | Grouped impact and required action |
+| Commit | Maintainer | Technical outcome and non-obvious reason |
+| Changeset | Consumer and release tooling | Observable impact and semver |
+| Release note | Upgrading consumer | Grouped impact and required action |
 
-Write a changeset when a PR changes runtime behavior, adds a consumer capability, changes a model or effort tier, changes a shared schema, adds a skill or plugin, or changes a verification protocol. Skip documentation, reference-only, internal refactor, and test-only changes unless they alter runtime instructions consumed by an agent.
+Write a changeset for runtime behavior changes, new consumer capabilities, tier changes, schema changes, new skills/plugins, or verification protocol changes. Skip docs, reference-only, internal refactor, and test-only changes unless they alter runtime agent instructions.
 
 ## Release shape
 

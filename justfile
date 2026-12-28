@@ -88,6 +88,10 @@ fmt:
 wiring:
     bash shared/scripts/validate-wiring.sh
 
+# List runnable behavioral holdout fixtures
+eval-list:
+    python3 tools/run-behavioral-eval.py --list
+
 # Tag and publish a release from origin/main (shows the plan and asks first; add --dry-run to only show it)
 release *args:
     python3 scripts/release.py {{args}}

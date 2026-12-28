@@ -30,13 +30,18 @@ What you see: a brief and decision cards on the way in; the diff or render, the 
 
 ## Install
 
-**Claude Code** — add the marketplace once, then install by ID:
+**Claude Code** — add the marketplace once, then install by ID (or install directly in one command):
 ```
 /plugin marketplace add orin-dx/wisp-plugins
 /plugin install wisp
 ```
+Or one step: `/plugin install wisp --marketplace orin-dx/wisp-plugins`.
 
-**AGY** — installs the full repo; see the [root README](../../README.md#install) for instructions, or run `agy-plugin add wisp@wisp-plugins`.
+**AGY** — install the generated bundle directly, or use `agy-plugins-cli` (see the [root README](../../README.md#antigravity-agy)):
+```bash
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/wisp
+```
+Or `agy-plugin add wisp@wisp-plugins`.
 
 **Codex** — see the [root Codex setup](../../README.md#codex), then run `codex plugin add wisp@wisp-plugins`. Codex has no Stop hook and no named subagents; its skills carry the `Not verified:` rule themselves and run the verifier as a fresh subagent from a role card, or as a separate pass when subagents are unavailable.
 
@@ -118,12 +123,12 @@ flowchart LR
 
 ---
 
-## Hooks (Claude Code)
+## Hooks (Claude Code and Antigravity)
 
-| Hook | Event | Does |
-| :--- | :--- | :--- |
-| `shared/hooks/stop-check.py` | Stop | With uncommitted changes and no `Not verified:` line in the final message, asks once for one. Off with `WISP_STOP_CHECK=off`. |
-| `shared/hooks/validate-handback.py` | PreToolUse `SubagentHandback` | Rejects a verifier handback that is not a valid `verdict@3`, or that passes or fails to escalate past the second round. |
+| Hook | Harness | Event | Does |
+| :--- | :--- | :--- | :--- |
+| `shared/hooks/stop-check.py` | Claude Code, Antigravity | Stop | With uncommitted changes and no `Not verified:` line in the final message, asks once for one (`--harness agy` emits AGY protojson via `dist/agy/plugins/wisp/hooks.json`). Off with `WISP_STOP_CHECK=off`. |
+| `shared/hooks/validate-handback.py` | Claude Code | PreToolUse `SubagentHandback` | Rejects a verifier handback that is not a valid `verdict@3`, or that passes or fails to escalate past the second round. |
 
 Both fail open: a broken hook never stalls a session.
 

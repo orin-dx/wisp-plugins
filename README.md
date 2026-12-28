@@ -257,7 +257,7 @@ wisp-plugins/
 ├── shared/
 │   ├── schemas/                  ← Versioned inter-agent JSON schemas
 │   ├── references/               ← Runtime and authoring guides, split by concern
-│   ├── hooks/                    ← Claude Code hooks: gate handback validator
+│   ├── hooks/                    ← Claude Code and AGY hooks (stop-check, pack-inject, handback validator)
 │   └── agent-best-practices.md  ← Authoring-time principles
 ├── plugins/
 │   ├── wisp/                      ← Core: risk-aware work and independent check
@@ -273,8 +273,9 @@ wisp-plugins/
 ├── .gemini/skills/entire-search/  ← Entire-managed Gemini history search
 ├── .opencode/                     ← Entire-managed OpenCode skill and plugin
 ├── tools/
-│   ├── build-agy-plugins.py       ← Deterministic Antigravity (AGY) plugin generator
-│   └── build-codex-marketplace.py ← Deterministic Codex bundle generator
+│   ├── build-agy-plugins.py       ← Deterministic Antigravity (AGY) plugin and release zip generator
+│   ├── build-codex-marketplace.py ← Deterministic Codex bundle generator
+│   └── run-behavioral-eval.py     ← Hidden-oracle behavioral fixture runner (`evaluation-run@1`)
 ├── dist/agy/                      ← Generated AGY plugin bundle; never hand-edit
 └── dist/codex/                    ← Generated Codex bundle; never hand-edit
 ```

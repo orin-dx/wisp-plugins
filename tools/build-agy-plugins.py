@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Build or check the generated Antigravity (AGY) plugin bundle from plugins/."""
+"""Build, check, or package the generated Antigravity (AGY) plugin bundle from plugins/."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PLUGINS_ROOT = REPOSITORY_ROOT / "plugins"
 LOGO_SOURCE = REPOSITORY_ROOT / "assets/logo.svg"
 DEFAULT_OUTPUT = REPOSITORY_ROOT / "dist/agy"
+REPO_SLUG = "orin-dx/wisp-plugins"
 
 MODEL_LANE_MAP = {
     "haiku": "flash_lite",
@@ -117,7 +120,6 @@ def collect_runtime_paths(plugin_dir: Path, manifest: dict[str, object]) -> set[
         for directory in SHARED_DIR_RE.findall(text):
             ref_dir = REPOSITORY_ROOT / "shared/references" / directory
             if ref_dir.is_dir() and f"shared/references/{directory}/" in text:
-                # Only materialize the whole directory when cited as a directory path (not just a single file).
                 if re.search(rf"shared/references/{re.escape(directory)}/(?![A-Za-z0-9@._-]+\.md)", text):
                     for file in sorted(ref_dir.glob("*.md")):
                         paths.add(file.relative_to(REPOSITORY_ROOT).as_posix())
@@ -164,8 +166,8 @@ def build_into(target_root: Path) -> None:
             "version": manifest["version"],
             "description": manifest["description"],
             "author": author,
-            "homepage": "https://github.com/orin-dx/wisp-plugins",
-            "repository": "https://github.com/orin-dx/wisp-plugins",
+            "homepage": f"https://github.com/{REPO_SLUG}",
+            "repository": f"https://github.com/{REPO_SLUG}",
             "license": "MIT",
             "logo": "assets/logo.svg",
             "skills": "./skills/",
@@ -262,11 +264,62 @@ def publish_bundle(output_root: Path) -> None:
         raise
 
 
+def write_deterministic_zip(plugin_dir: Path, zip_path: Path) -> str:
+    """Create a reproducible zip archive for one AGY plugin directory and return its sha256 hex digest."""
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for file_path in sorted(p for p in plugin_dir.rglob("*") if p.is_file()):
+            info = zipfile.ZipInfo(file_path.relative_to(plugin_dir).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, file_path.read_bytes())
+    return hashlib.sha256(zip_path.read_bytes()).hexdigest()
+
+
+def package_release(tag: str, release_dir: Path, output_root: Path, base_url: str | None = None) -> Path:
+    """Package each AGY plugin as a release zip and write an AGY-valid agy-marketplace.json."""
+    release_dir.mkdir(parents=True, exist_ok=True)
+    plugins_dir = output_root / "plugins"
+    if not plugins_dir.is_dir():
+        publish_bundle(output_root)
+    url_prefix = (base_url or f"https://github.com/{REPO_SLUG}/releases/download/{tag}").rstrip("/")
+    entries: list[dict[str, object]] = []
+    for plugin_dir in sorted(p for p in plugins_dir.iterdir() if p.is_dir()):
+        manifest = read_json(plugin_dir / "plugin.json")
+        name = str(manifest["name"])
+        zip_name = f"agy-{name}-{tag}.zip"
+        digest = write_deterministic_zip(plugin_dir, release_dir / zip_name)
+        entries.append(
+            {
+                "name": name,
+                "version": manifest["version"],
+                "description": manifest["description"],
+                "source": {
+                    "url": f"{url_prefix}/{zip_name}",
+                    "sha256": digest,
+                },
+            }
+        )
+    marketplace_path = release_dir / "agy-marketplace.json"
+    marketplace_path.write_text(
+        json.dumps({"name": "wisp-plugins", "plugins": entries}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return marketplace_path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify dist/agy matches source inputs.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output directory (default: dist/agy).")
+    parser.add_argument("--package-release", metavar="TAG", help="Build release zips and agy-marketplace.json for TAG.")
+    parser.add_argument("--release-dir", type=Path, help="Destination directory for --package-release artifacts.")
+    parser.add_argument("--base-url", help="Override release asset download URL prefix for --package-release.")
     args = parser.parse_args()
+    if args.package_release:
+        target = args.release_dir or (REPOSITORY_ROOT / "dist/agy-release")
+        marketplace = package_release(args.package_release, target, args.output, base_url=args.base_url)
+        print(f"Packaged AGY release assets and {marketplace}")
+        return 0
     if args.check:
         return check_bundle(args.output)
     publish_bundle(args.output)
