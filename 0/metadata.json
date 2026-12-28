@@ -1,0 +1,65 @@
+{
+  "cli_version": "0.14.2-nightly.202612240615.360fff117",
+  "checkpoint_id": "01MAZDJM98Y2AKKH4N8F9HJNBS",
+  "session_id": "15b26999-cc9c-4d97-8163-07514b497616",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T22:50:47.471637Z",
+  "branch": "feat/v5-eval-runner-and-agy-release",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "plugins/courier/README.md",
+    "plugins/mason/README.md",
+    "plugins/muse/README.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "d404e73638a2",
+  "previous_checkpoint_id": "01MAXGBAHJDBX0KMFW3578C73B",
+  "session_token_usage": {
+    "input_tokens": 158193,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1963083,
+    "output_tokens": 43572,
+    "api_call_count": 22
+  },
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  },
+  "summary": {
+    "intent": "Review changes to plugin READMEs (courier, mason, muse) in a plugin repo and produce a pass/fail verdict for a caller via messaging.",
+    "outcome": "Reviewed the files with many read and command calls and sent a verdict of 'fail' with 6 blockers to the caller. The README files are listed as modified, but the transcript doesn't show what changed or what the blockers were.",
+    "learnings": {
+      "repo": [
+        "Plugins live under plugins/<name>/ with a README.md each (courier, mason, muse)."
+      ],
+      "code": [],
+      "workflow": [
+        "The review result was delivered to the caller through a send_message tool rather than printed in the session.",
+        "The transcript contains only tool names without arguments or outputs, so specific findings can't be recovered from it."
+      ]
+    },
+    "friction": [
+      "The working directory is not a git repository, so diffs and history were unavailable for the review.",
+      "The transcript lacks tool inputs and outputs, so the 6 blockers can't be identified."
+    ],
+    "open_items": [
+      "The 6 blockers behind the 'fail' verdict need to be fixed in the plugin READMEs and then re-reviewed.",
+      "It is unclear whether the README modifications were made by the reviewer or were the subject under review."
+    ]
+  }
+}
