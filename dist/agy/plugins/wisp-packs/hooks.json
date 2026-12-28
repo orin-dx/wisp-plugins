@@ -1,0 +1,11 @@
+{
+  "wisp-pack-inject": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./shared/hooks/pack-inject.py --harness agy ./packs",
+        "timeout": 10
+      }
+    ]
+  }
+}

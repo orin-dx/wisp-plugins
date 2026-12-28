@@ -4,7 +4,7 @@
 # Run every check (same set CI runs)
 # fmt-check is deliberately excluded: the repo isn't formatted yet. Run
 # `just fmt` once, review the diff, commit it, then add fmt-check here.
-check: manifests test versions skills-doc reference-size adr-style platform-limits claude-manifests marketplace-check mermaid wiring
+check: manifests test versions skills-doc reference-size adr-style platform-limits claude-manifests marketplace-check agy-check mermaid wiring
 
 # Install pinned tooling dependencies
 install:
@@ -63,6 +63,14 @@ marketplace-check:
 # Rebuild the generated Codex marketplace from authored sources
 marketplace-sync:
     python3 tools/build-codex-marketplace.py
+
+# Confirm the generated Antigravity (AGY) plugin bundle matches its sources
+agy-check:
+    python3 tools/build-agy-plugins.py --check
+
+# Rebuild the generated Antigravity (AGY) plugin bundle from plugins/
+agy-sync:
+    python3 tools/build-agy-plugins.py
 
 # Parse every Mermaid diagram in the repo
 mermaid:

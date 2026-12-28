@@ -1,0 +1,11 @@
+{
+  "wisp-stop-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./shared/hooks/stop-check.py --harness agy",
+        "timeout": 10
+      }
+    ]
+  }
+}

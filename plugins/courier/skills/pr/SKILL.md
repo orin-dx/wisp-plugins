@@ -18,7 +18,10 @@ Produces a PR title and body from a diff plus optional linked spec/requirement, 
 </dispatch>
 
 <references>
+`${CLAUDE_PLUGIN_ROOT}/shared/references/delivery/trails.md` — Entire Trail vs. GitHub PR channel detection, intent-grouped guided review, and confirmation tiers.
 `${CLAUDE_PLUGIN_ROOT}/shared/references/delivery/github.md` — outcome-led PR structure, observed verification, risk disclosure, review voice, labels, and `gh` commands.
+`${CLAUDE_PLUGIN_ROOT}/shared/references/delivery/linear.md` — capability-detected Linear MCP issue linking and AIG status updates when linked to Linear.
+`${CLAUDE_PLUGIN_ROOT}/shared/references/workspace/entire.md` — capability-detected Checkpoint provenance and post-ship compounding into Entire Brain.
 </references>
 
 <io>

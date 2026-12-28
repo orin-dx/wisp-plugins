@@ -13,6 +13,7 @@ Open with "Mode: sketch. Nothing here is binding." This is the light path: there
 
 - Free-text intent, an existing `option-set@1` to continue, or a `requirement@1` for context.
 - The project's brand, stack, tokens and real content, when they exist.
+- Optional Figma MCP or Paper MCP design context per `shared/references/design/sources.md`.
 
 ## Workflow
 

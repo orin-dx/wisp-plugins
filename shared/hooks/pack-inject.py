@@ -120,23 +120,59 @@ def render(names: list[str], packs_directory: Path) -> str:
     return "\n\n".join([header, *sections])[:MAX_CONTEXT_CHARACTERS]
 
 
-def packs_directory_from(arguments: list[str]) -> Path | None:
-    if arguments:
-        return Path(arguments[0])
-    root = os.environ.get("CLAUDE_PLUGIN_ROOT")
-    return Path(root) / "packs" if root else None
+def parse_arguments(arguments: list[str]) -> tuple[str | None, list[str]]:
+    harness: str | None = None
+    positional: list[str] = []
+    index = 0
+    while index < len(arguments):
+        arg = arguments[index]
+        if arg == "--harness" and index + 1 < len(arguments):
+            harness = arguments[index + 1]
+            index += 2
+            continue
+        if arg.startswith("--harness="):
+            harness = arg.split("=", 1)[1]
+            index += 1
+            continue
+        positional.append(arg)
+        index += 1
+    return harness, positional
+
+
+def packs_directory_from(positional: list[str]) -> Path | None:
+    if positional:
+        return Path(positional[0])
+    for env_var in ("CLAUDE_PLUGIN_ROOT", "PLUGIN_ROOT"):
+        root = os.environ.get(env_var)
+        if root:
+            return Path(root) / "packs"
+    bundled = Path(__file__).resolve().parents[2] / "packs"
+    return bundled if bundled.is_dir() else None
+
+
+def is_agy_payload(harness: str | None, payload: dict) -> bool:
+    if harness == "agy":
+        return True
+    if harness == "claude":
+        return False
+    return "workspacePaths" in payload or "conversationId" in payload or "PLUGIN_ROOT" in os.environ
 
 
 def main(arguments: list[str], stdin_text: str) -> str:
     """The hook's JSON output, or an empty string when there is nothing to inject."""
+    harness, positional = parse_arguments(arguments)
     payload = json.loads(stdin_text) if stdin_text.strip() else {}
-    packs_directory = packs_directory_from(arguments)
+    packs_directory = packs_directory_from(positional)
     if packs_directory is None or not packs_directory.is_dir():
         return ""
-    start = Path(payload.get("cwd") or os.getcwd()).resolve()
+    workspace_paths = payload.get("workspacePaths") if isinstance(payload, dict) else None
+    fallback_cwd = workspace_paths[0] if isinstance(workspace_paths, list) and workspace_paths else os.getcwd()
+    start = Path(payload.get("cwd") or fallback_cwd).resolve()
     context = render(declared_packs(start), packs_directory)
     if not context:
         return ""
+    if is_agy_payload(harness, payload):
+        return json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": context}}]})
     return json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}})
 
 
