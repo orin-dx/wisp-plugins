@@ -49,6 +49,9 @@ jobs:
       - name: Confirm generated Codex marketplace is current
         run: just marketplace-check
 
+      - name: Confirm generated AGY plugin bundle is current
+        run: just agy-check
+
       - name: Check Mermaid diagram syntax
         run: just mermaid
 

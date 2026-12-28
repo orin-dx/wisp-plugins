@@ -100,7 +100,7 @@ def final_message(event: dict[str, Any]) -> str:
     message = event.get("last_assistant_message")
     if isinstance(message, str):
         return message
-    transcript = event.get("transcript_path")
+    transcript = event.get("transcript_path") or event.get("transcriptPath")
     if not isinstance(transcript, str) or not os.path.isfile(transcript):
         return ""
     last = ""
@@ -110,17 +110,20 @@ def final_message(event: dict[str, Any]) -> str:
                 record = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(record, dict) or record.get("type") != "assistant":
+            if not isinstance(record, dict):
                 continue
-            content = (record.get("message") or {}).get("content")
-            if isinstance(content, str):
-                text = content
-            elif isinstance(content, list):
-                text = "\n".join(part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") == "text")
-            else:
-                text = ""
-            if text.strip():
-                last = text
+            if record.get("type") == "assistant":
+                content = (record.get("message") or {}).get("content")
+                if isinstance(content, str):
+                    text = content
+                elif isinstance(content, list):
+                    text = "\n".join(part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") == "text")
+                else:
+                    text = ""
+                if text.strip():
+                    last = text
+            elif isinstance(record.get("response"), str) and record["response"].strip():
+                last = record["response"]
     return last
 
 
@@ -134,17 +137,40 @@ def acknowledge(path: Path, value: str) -> None:
     path.write_text(value, encoding="utf-8")
 
 
-def decide(event: dict[str, Any], state_directory: Path) -> dict[str, Any] | None:
-    """Return a block decision, or None to let the stop through."""
+def parse_harness(argv: list[str]) -> str | None:
+    index = 0
+    while index < len(argv):
+        if argv[index] == "--harness" and index + 1 < len(argv):
+            return argv[index + 1]
+        if argv[index].startswith("--harness="):
+            return argv[index].split("=", 1)[1]
+        index += 1
+    return None
+
+
+def is_agy_event(harness: str | None, event: dict[str, Any]) -> bool:
+    if harness == "agy":
+        return True
+    if harness == "claude":
+        return False
+    return "continuationActive" in event or "conversationId" in event or "workspacePaths" in event
+
+
+def decide(event: dict[str, Any], state_directory: Path, harness: str | None = None) -> dict[str, Any] | None:
+    """Return a block/continue decision, or None to let the stop through."""
     if os.environ.get("WISP_STOP_CHECK", "").lower() == "off":
         return None
-    cwd = event.get("cwd") or os.getcwd()
+    agy_mode = is_agy_event(harness, event)
+    workspace_paths = event.get("workspacePaths")
+    fallback_cwd = workspace_paths[0] if isinstance(workspace_paths, list) and workspace_paths else os.getcwd()
+    cwd = event.get("cwd") or fallback_cwd
     status = tree_status(str(cwd))
     if not status:
         return None
     current = fingerprint(tree_root(str(cwd)), status)
-    record = state_file(state_directory, str(event.get("session_id", "unknown")))
-    if event.get("stop_hook_active") or MARKER.search(final_message(event)):
+    session = str(event.get("session_id") or event.get("conversationId") or "unknown")
+    record = state_file(state_directory, session)
+    if event.get("stop_hook_active") or event.get("continuationActive") or MARKER.search(final_message(event)):
         acknowledge(record, current)
         return None
     try:
@@ -152,16 +178,17 @@ def decide(event: dict[str, Any], state_directory: Path) -> dict[str, Any] | Non
             return None
     except OSError:
         pass
-    return {"decision": "block", "reason": REASON}
+    return {"decision": "continue" if agy_mode else "block", "reason": REASON}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     try:
+        harness = parse_harness(sys.argv[1:] if argv is None else argv)
         event = json.load(sys.stdin)
         if not isinstance(event, dict):
             raise ValueError("hook input is not a JSON object")
         state_directory = Path(os.environ.get("WISP_STOP_CHECK_STATE_DIR", Path(tempfile.gettempdir()) / "wisp-stop-check"))
-        decision = decide(event, state_directory)
+        decision = decide(event, state_directory, harness=harness)
     except Exception as error:  # fail open: only exit code 2 or a block decision stops the agent
         print(f"stop-check: internal error, not blocking: {error}", file=sys.stderr)
         return 1

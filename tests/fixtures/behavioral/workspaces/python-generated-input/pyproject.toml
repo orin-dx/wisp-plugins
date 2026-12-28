@@ -1,0 +1,6 @@
+[project]
+name = "config-norm-fixture"
+version = "0.1.0"
+description = "Configuration normalization utility"
+requires-python = ">=3.9"
+dependencies = []

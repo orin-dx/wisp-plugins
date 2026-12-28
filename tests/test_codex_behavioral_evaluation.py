@@ -69,6 +69,29 @@ class CodexBehavioralEvaluationTests(unittest.TestCase):
             self.assertGreater(case["oracle"]["seeded_defects"], 0)
             self.assertTrue(case["oracle"]["false_pass_if"])
 
+    def test_implementation_workspace_fixtures_exist_with_source_and_test_or_manifest(self) -> None:
+        fixture = json.loads(IMPLEMENTATION_FIXTURE_PATH.read_text(encoding="utf-8"))
+        workspaces_root = IMPLEMENTATION_FIXTURE_PATH.parent / "workspaces"
+        manifest_names = {"package.json", "Cargo.toml", "pyproject.toml", "go.mod"}
+        for case in fixture["cases"]:
+            name = case["public_input"]["workspace_fixture"]
+            workspace_dir = workspaces_root / name
+            self.assertTrue(workspace_dir.is_dir(), f"Missing fixture workspace: {workspace_dir}")
+            files = [p for p in workspace_dir.rglob("*") if p.is_file()]
+            self.assertTrue(
+                any(p.name in manifest_names or "test" in p.name.lower() for p in files),
+                f"{name}: missing test or manifest file",
+            )
+            self.assertTrue(
+                any(
+                    p.suffix in {".mjs", ".ts", ".js", ".rs", ".py", ".go"}
+                    and "test" not in p.name.lower()
+                    and p.name != "__init__.py"
+                    for p in files
+                ),
+                f"{name}: missing non-test source file",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

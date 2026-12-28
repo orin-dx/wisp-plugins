@@ -95,6 +95,8 @@ Codex discovers the generated root manifest at `.agents/plugins/marketplace.json
 
 ```bash
 codex plugin marketplace add orin-dx/wisp-plugins
+codex plugin add wisp@wisp-plugins
+codex plugin add wisp-packs@wisp-plugins
 codex plugin add courier@wisp-plugins
 codex plugin add muse@wisp-plugins
 codex plugin add mason@wisp-plugins
@@ -134,10 +136,16 @@ Entire-managed adapters expose the same repository-history search skill to Codex
 
 ### Antigravity (AGY)
 
-Install individual plugins via the native CLI (uses a Git URL):
+`tools/build-agy-plugins.py` packages `dist/agy/plugins/<id>/` with AGY-valid model lanes (`flash_lite`, `inherit`, `pro`), strict manifests, plugin-root AGY `hooks.json` (`Stop` for `wisp`, `SessionStart` pack injection for `wisp-packs`), the Wisp Plugins logo, and materialized regular-file copies of referenced schemas, packs, and guides — so every skill, subagent, and hook loads cleanly under `agy plugin validate --strict`.
+
+Install individual plugins directly via the native AGY CLI:
 
 ```bash
-agy plugin install https://github.com/orin-dx/wisp-plugins.git
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/wisp
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/wisp-packs
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/courier
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/muse
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/mason
 ```
 
 Or use [`agy-plugins-cli`](https://github.com/ZaunEkko/agy-plugins-cli) for an interactive TUI with update tracking:
@@ -145,6 +153,8 @@ Or use [`agy-plugins-cli`](https://github.com/ZaunEkko/agy-plugins-cli) for an i
 ```bash
 npm install -g agy-plugins-cli
 agy-plugin marketplace add orin-dx/wisp-plugins
+agy-plugin add wisp@wisp-plugins
+agy-plugin add wisp-packs@wisp-plugins
 agy-plugin add courier@wisp-plugins
 agy-plugin add muse@wisp-plugins
 agy-plugin add mason@wisp-plugins
@@ -221,10 +231,11 @@ Shared guides live in `shared/references/`. Paths start with the decision they s
 | `hazards/` | Candidate defect signals and boundary tracing |
 | `architecture/` | Semantic models, structural causes, and remediation |
 | `verification/` | Evidence selection, project-native checks, review, and interface coverage |
-| `delivery/` | Changesets, commits, pull requests, and review operations |
+| `delivery/` | Changesets, commits, pull requests, Entire Trails, Linear coordination, and review operations |
+| `design/` | Figma MCP and Paper (`paper.design`) MCP design extraction and component contracts |
 | `authoring/` | Reader-focused prose, comments, and diagrams |
 | `evaluation/` | Hidden-oracle behavioral comparison |
-| `workspace/` | Persisted artifact locations |
+| `workspace/` | Persisted artifact locations and Entire Graph/Brain integration |
 | `tooling/` | Repository tool preferences |
 
 See [`shared/references/README.md`](./shared/references/README.md) for the maintainer map.
@@ -262,7 +273,9 @@ wisp-plugins/
 ├── .gemini/skills/entire-search/  ← Entire-managed Gemini history search
 ├── .opencode/                     ← Entire-managed OpenCode skill and plugin
 ├── tools/
+│   ├── build-agy-plugins.py       ← Deterministic Antigravity (AGY) plugin generator
 │   └── build-codex-marketplace.py ← Deterministic Codex bundle generator
+├── dist/agy/                      ← Generated AGY plugin bundle; never hand-edit
 └── dist/codex/                    ← Generated Codex bundle; never hand-edit
 ```
 
