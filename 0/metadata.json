@@ -1,0 +1,93 @@
+{
+  "cli_version": "0.14.2-nightly.202612240615.360fff117",
+  "checkpoint_id": "01MAXGBAHJDBX0KMFW3578C73B",
+  "session_id": "085c34dc-a71a-43b4-8a2d-12e2872b5f58",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T05:00:46.166501Z",
+  "branch": "feat/v5-cross-harness-install",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    ".github/workflows/validate.yml",
+    "README.md",
+    "dist/codex/plugins/courier/skills/pr/SKILL.md",
+    "dist/codex/plugins/mason/skills/evaluate/SKILL.md",
+    "dist/codex/plugins/muse/skills/sketch/SKILL.md",
+    "dist/codex/plugins/wisp/skills/work/SKILL.md",
+    "harnesses/codex/catalog.json",
+    "harnesses/codex/plugins/courier/skills/pr/SKILL.md",
+    "harnesses/codex/plugins/mason/skills/evaluate/SKILL.md",
+    "harnesses/codex/plugins/muse/skills/sketch/SKILL.md",
+    "harnesses/codex/plugins/wisp/skills/work/SKILL.md",
+    "justfile",
+    "plugins/courier/skills/pr/SKILL.md",
+    "plugins/mason/skills/evaluate/SKILL.md",
+    "plugins/muse/skills/sketch/SKILL.md",
+    "plugins/wisp/skills/work/SKILL.md",
+    "shared/hooks/pack-inject.py",
+    "shared/hooks/stop-check.py",
+    "shared/references/README.md",
+    "tests/test_codex_behavioral_evaluation.py",
+    "tests/test_reference_integrity.py"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-neon-high",
+  "turn_id": "fc9e19723b33",
+  "previous_checkpoint_id": "",
+  "token_usage": {
+    "input_tokens": 96835,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1078858,
+    "output_tokens": 17656,
+    "api_call_count": 19
+  },
+  "session_token_usage": {
+    "input_tokens": 96835,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1078858,
+    "output_tokens": 17656,
+    "api_call_count": 19
+  },
+  "redaction": {
+    "replacements": 24,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 24,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  },
+  "summary": {
+    "intent": "Evaluate and update a multi-harness plugin repo (courier, mason, muse, wisp plugins with Codex harness output) and deliver a verdict to the caller, apparently validating or aligning skills, hooks, references, and tests.",
+    "outcome": "Edits were made across plugin skill files, Codex harness copies, dist output, shared hooks, README, justfile, CI workflow and tests, and a verdict was sent to the caller. The transcript has no tool output, so test and validation results are unknown.",
+    "learnings": {
+      "repo": [
+        "Plugin skills exist in three parallel places: plugins/<name>/skills/..., harnesses/codex/plugins/<name>/skills/..., and dist/codex/plugins/<name>/skills/.... Changes to a skill must be mirrored in all three, and dist is presumably generated from the source.",
+        "Shared hook logic lives in shared/hooks (pack-inject.py, stop-check.py) and shared docs in shared/references.",
+        "Codex harness registration is in harnesses/codex/catalog.json.",
+        "Validation is wired through justfile and .github/workflows/validate.yml, with tests including test_reference_integrity.py and test_codex_behavioral_evaluation.py."
+      ],
+      "code": [],
+      "workflow": [
+        "Verify generated dist output stays in sync with its sources after editing skills.",
+        "Run reference-integrity and behavioral-evaluation tests after changing skills or references."
+      ]
+    },
+    "friction": [
+      "The transcript contains only tool call names with no inputs or outputs, so the specific problems and results cannot be determined.",
+      "The working directory is not a git repository, which limits diffing and review of changes."
+    ],
+    "open_items": [
+      "Confirm that tests and CI validation pass after the changes, since no results were visible.",
+      "Confirm that dist/codex output is regenerated from source rather than hand-edited."
+    ]
+  }
+}

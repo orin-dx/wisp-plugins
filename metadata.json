@@ -1,0 +1,62 @@
+{
+  "cli_version": "0.14.2-nightly.202612240615.360fff117",
+  "checkpoint_id": "01MAXGBAHJDBX0KMFW3578C73B",
+  "strategy": "manual-commit",
+  "branch": "feat/v5-cross-harness-install",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/validate.yml",
+    "README.md",
+    "dist/codex/plugins/courier/skills/pr/SKILL.md",
+    "dist/codex/plugins/mason/skills/evaluate/SKILL.md",
+    "dist/codex/plugins/muse/skills/sketch/SKILL.md",
+    "dist/codex/plugins/wisp/skills/work/SKILL.md",
+    "harnesses/codex/catalog.json",
+    "harnesses/codex/plugins/courier/skills/pr/SKILL.md",
+    "harnesses/codex/plugins/mason/skills/evaluate/SKILL.md",
+    "harnesses/codex/plugins/muse/skills/sketch/SKILL.md",
+    "harnesses/codex/plugins/wisp/skills/work/SKILL.md",
+    "justfile",
+    "plugins/courier/skills/pr/SKILL.md",
+    "plugins/mason/skills/evaluate/SKILL.md",
+    "plugins/muse/skills/sketch/SKILL.md",
+    "plugins/wisp/skills/work/SKILL.md",
+    "shared/hooks/pack-inject.py",
+    "shared/hooks/stop-check.py",
+    "shared/references/README.md",
+    "tests/test_codex_behavioral_evaluation.py",
+    "tests/test_reference_integrity.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 96835,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1078858,
+    "output_tokens": 17656,
+    "api_call_count": 19
+  },
+  "redaction": {
+    "replacements": 24,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 24,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "written_by_commits": [
+    "f9c2e39be291a923d18f477ca30e624011c852d6"
+  ]
+}
