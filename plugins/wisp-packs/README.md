@@ -48,7 +48,7 @@ Packs: rust-house
 | :--- | :--- |
 | Claude Code | A SessionStart hook reads the `Packs:` lines and injects those packs into the session's context. It fails open: on any error nothing is injected and the session starts normally. |
 | Codex | No injection (no equivalent SessionStart hook). `AGENTS.md` is always in context, so the line is visible; the agent loads the pack with `load` (or reads the pack file) when it starts work. Packs also travel as plain files: copy one into the repo and link it. |
-| Antigravity | Not verified. Use the `Packs:` line and `load`, as on Codex. |
+| Antigravity | A native `SessionStart` hook (`wisp-pack-inject` in `dist/agy/plugins/wisp-packs/hooks.json`) reads `Packs:` lines from the workspace and injects matching packs via AGY `injectSteps` protojson. Fails open on error; `/wisp-packs:load` also works on demand. |
 
 To try a pack once, run `/wisp-packs:load rust-house`.
 
@@ -78,7 +78,7 @@ None. `wisp-packs` has no subagents, so there are no tiers to set; its skills re
 
 ```mermaid
 flowchart LR
-    Repo["AGENTS.md<br/>Packs: rust-house"] --> Hook{{"SessionStart hook<br/>(Claude Code)"}}
+    Repo["AGENTS.md<br/>Packs: rust-house"] --> Hook{{"SessionStart hook<br/>(Claude Code, AGY)"}}
     Hook --> Ctx(["pack in session context"])
     Repo --> Load{{"load<br/>(any harness)"}}
     Load --> Ctx
@@ -93,12 +93,17 @@ None. Packs are prompt content and the commands return short text.
 
 ## Install
 
-**Claude Code** — add the marketplace once, then install by ID:
+**Claude Code** — add the marketplace once, then install by ID (or install directly in one command):
 ```
 /plugin marketplace add orin-dx/wisp-plugins
 /plugin install wisp-packs
 ```
+Or one step: `/plugin install wisp-packs --marketplace orin-dx/wisp-plugins`.
 
-**AGY** — installs the full repo; see the [root README](../../README.md#install) for instructions, or run `agy-plugin add wisp-packs@wisp-plugins`.
+**AGY** — install the generated bundle directly, or use `agy-plugins-cli` (see the [root README](../../README.md#antigravity-agy)):
+```bash
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/wisp-packs
+```
+Or `agy-plugin add wisp-packs@wisp-plugins`.
 
 **Codex** — see the [root Codex setup](../../README.md#codex), then run `codex plugin add wisp-packs@wisp-plugins`.

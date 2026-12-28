@@ -20,13 +20,18 @@ Mason scaffolds plugins, audits conformance, designs inter-agent schemas, and ev
 
 ## Install
 
-**Claude Code** — add the marketplace once, then install by ID:
+**Claude Code** — add the marketplace once, then install by ID (or install directly in one command):
 ```
 /plugin marketplace add orin-dx/wisp-plugins
 /plugin install mason
 ```
+Or one step: `/plugin install mason --marketplace orin-dx/wisp-plugins`.
 
-**AGY** — installs the full repo; see the [root README](../../README.md#install) for instructions.
+**AGY** — install the generated bundle directly, or use `agy-plugins-cli` (see the [root README](../../README.md#antigravity-agy)):
+```bash
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/mason
+```
+Or `agy-plugin add mason@wisp-plugins`.
 
 **Codex** — see the [root Codex setup](../../README.md#codex), then run `codex plugin add mason@wisp-plugins`.
 
@@ -117,7 +122,7 @@ plugins/<id>/
     └── <agent-name>.md          # one file per agent in plugin.json
 ```
 
-If a plugin's scope later grows to cover several genuinely independent, heterogeneous intents on the same artifact — not a linear pipeline invoked as one flow — `skills/<id>/` may split into multiple directories, one per skill (`skills/<skill-name>/SKILL.md`), each still following the frontmatter and 5-part-body rules. `courier`, `muse`, `wisp`, and `mason` itself are all examples.
+If a plugin's scope later grows to cover several genuinely independent, heterogeneous intents on the same artifact — not a linear pipeline invoked as one flow — `skills/<id>/` may split into multiple directories, one per skill (`skills/<skill-name>/SKILL.md`), each still following the frontmatter and 4-part-body rules. `courier`, `muse`, `wisp`, and `mason` itself are all examples.
 
 `mason/audit-plugin` checks every `SKILL.md` found under `skills/`, not just one — it doesn't assume the single-directory default.
 

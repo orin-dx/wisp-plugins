@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 
@@ -140,6 +142,63 @@ class AgyPluginBundleTests(unittest.TestCase):
                 0,
                 f"agy plugin validate --strict failed for {plugin_dir.name}:\n{proc.stdout}\n{proc.stderr}",
             )
+
+    def test_package_release_emits_deterministic_zips_and_agy_marketplace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rel1 = Path(tmp) / "rel1"
+            rel2 = Path(tmp) / "rel2"
+            for rel_dir in (rel1, rel2):
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(REPOSITORY_ROOT / "tools/build-agy-plugins.py"),
+                        "--package-release",
+                        "v5.0.0",
+                        "--release-dir",
+                        str(rel_dir),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+
+            m1 = json.loads((rel1 / "agy-marketplace.json").read_text(encoding="utf-8"))
+            m2 = json.loads((rel2 / "agy-marketplace.json").read_text(encoding="utf-8"))
+            self.assertEqual(m1, m2)
+            self.assertEqual(m1["name"], "wisp-plugins")
+
+            source_ids = sorted(p.name for p in SOURCE_ROOT.iterdir() if p.is_dir())
+            self.assertEqual([entry["name"] for entry in m1["plugins"]], source_ids)
+
+            agy_bin = shutil.which("agy")
+            for entry in m1["plugins"]:
+                name = entry["name"]
+                zip_name = f"agy-{name}-v5.0.0.zip"
+                z1 = rel1 / zip_name
+                z2 = rel2 / zip_name
+                self.assertTrue(z1.is_file(), zip_name)
+                self.assertEqual(z1.read_bytes(), z2.read_bytes(), f"Non-deterministic zip: {zip_name}")
+                self.assertEqual(
+                    entry["source"]["url"],
+                    f"https://github.com/orin-dx/wisp-plugins/releases/download/v5.0.0/{zip_name}",
+                )
+                self.assertEqual(
+                    entry["source"]["sha256"],
+                    hashlib.sha256(z1.read_bytes()).hexdigest(),
+                )
+                with zipfile.ZipFile(z1) as archive:
+                    names = set(archive.namelist())
+                    self.assertIn("plugin.json", names)
+                    if agy_bin:
+                        unpacked = Path(tmp) / f"unpacked-{name}"
+                        archive.extractall(unpacked)
+                        val = subprocess.run(
+                            [agy_bin, "plugin", "validate", str(unpacked), "--strict"],
+                            capture_output=True,
+                            text=True,
+                        )
+                        self.assertEqual(val.returncode, 0, f"{zip_name}:\n{val.stdout}\n{val.stderr}")
 
 
 if __name__ == "__main__":

@@ -31,8 +31,13 @@ def validate_subset(instance: Any, schema: dict[str, Any], path: str = "$") -> l
         "string": lambda value: isinstance(value, str),
         "boolean": lambda value: isinstance(value, bool),
         "integer": lambda value: isinstance(value, int) and not isinstance(value, bool),
+        "number": lambda value: isinstance(value, (int, float)) and not isinstance(value, bool),
+        "null": lambda value: value is None,
     }
-    if expected_type in type_matches and not type_matches[expected_type](instance):
+    if isinstance(expected_type, list):
+        if not any(t in type_matches and type_matches[t](instance) for t in expected_type):
+            return [f"{path}: expected one of {expected_type}"]
+    elif expected_type in type_matches and not type_matches[expected_type](instance):
         return [f"{path}: expected {expected_type}"]
 
     if "enum" in schema and instance not in schema["enum"]:

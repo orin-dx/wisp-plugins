@@ -1,0 +1,40 @@
+name: Release AGY Assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach AGY plugin zips and agy-marketplace.json to (e.g. v5.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-agy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name }}
+
+      - name: Verify generated AGY bundle is current
+        run: python3 tools/build-agy-plugins.py --check
+
+      - name: Package AGY plugin zips and marketplace manifest
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          python3 tools/build-agy-plugins.py \
+            --package-release "$RELEASE_TAG" \
+            --release-dir release-agy
+
+      - name: Attach AGY assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" release-agy/*.zip release-agy/agy-marketplace.json --clobber

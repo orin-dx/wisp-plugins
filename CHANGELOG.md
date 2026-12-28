@@ -9,7 +9,9 @@ Individual plugin changelogs live in `plugins/<plugin-id>/CHANGELOG.md`.
 - **One `work` skill, one verifier.** `wisp:work` states the outcome, constraints and evidence bar first, then sizes review by how reversible the change is. `wisp:verifier` checks the result in a fresh context against the code, build or render, instead of a chain of gates.
 - **Fewer ceremonies.** No mandatory spec, plan or sign-off stage; a spec or plan is written only where it pays. A Stop hook asks for a `Not verified:` line when work is left uncommitted.
 - **`muse` is for exploration and render:** `sketch` and `promote`. **`courier`** drops its release-summarizer and review-preprocessor agents.
-- Claude Code, Codex and Antigravity are all kept.
+- Claude Code, Codex and Antigravity are all kept, with generated native AGY bundles in `dist/agy/` (valid model tiers, dual Claude/AGY `SessionStart` and `Stop` hooks, deterministic release zips and `agy-marketplace.json` via `.github/workflows/release-agy.yml`).
+- **Runnable behavioral holdouts and hidden-oracle runner:** added 4 runnable multi-language holdout workspaces (`tests/fixtures/behavioral/workspaces/`) and `tools/run-behavioral-eval.py` (`just eval-list`) to stage oracle-free workspaces and emit `evaluation-run@1` artifacts for `mason:evaluate`.
+- **Capability-detected ecosystem integrations:** added shared runtime references for Entire Graph/Brain (`shared/references/workspace/entire.md`), Entire Trails (`shared/references/delivery/trails.md`), Linear MCP/AIG (`shared/references/delivery/linear.md`), and Figma/Paper MCP (`shared/references/design/figma-paper.md`).
 
 ## [4.6.0] - 2026-11-14 — Start by intent, two rounds, one reality check
 

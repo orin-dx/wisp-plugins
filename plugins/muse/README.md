@@ -22,13 +22,18 @@ Shows options before anything is decided. Muse builds structurally different opt
 
 ## Install
 
-**Claude Code** — add the marketplace once, then install by ID:
+**Claude Code** — add the marketplace once, then install by ID (or install directly in one command):
 ```
 /plugin marketplace add orin-dx/wisp-plugins
 /plugin install muse
 ```
+Or one step: `/plugin install muse --marketplace orin-dx/wisp-plugins`.
 
-**AGY** — installs the full repo; see the [root README](../../README.md#install) for instructions.
+**AGY** — install the generated bundle directly, or use `agy-plugins-cli` (see the [root README](../../README.md#antigravity-agy)):
+```bash
+agy plugin install https://github.com/orin-dx/wisp-plugins/tree/main/dist/agy/plugins/muse
+```
+Or `agy-plugin add muse@wisp-plugins`.
 
 **Codex** — see the [root Codex setup](../../README.md#codex), then run `codex plugin add muse@wisp-plugins`.
 
