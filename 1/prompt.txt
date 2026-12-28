@@ -1,0 +1,56 @@
+Let's audit our repo, considering the state of art for existing models. Consider what others are doing, what is working for software factories and knowledge factories. See what langchain and other industry leaders are doing that we can leverage. See what entire and linear have published about their workflows and what we can learn.
+
+---
+
+1. absolutely, lets converge
+2. you tell me what is the biggest band for our buck
+3. Would be great to lean on integration with entire and linear, These are best of breed I think. For design we can consider figma and paper
+4. yes cleanup and move forward quickly please
+
+---
+
+Yes, do all work that can be done in parallel. Work swiftly, avoid unecessary human ceremony, focus on simple, elegant and avoid over-engineering
+
+---
+
+Everything setup for agy plugins too?
+
+---
+
+What is your suggested release strategy levering entire? Any work we should do on wisp?
+
+---
+
+pickup where you got interrupted please
+
+---
+
+Can we plan this out using our agents/skills themselves?
+
+---
+
+have we pushed and merged the latest work for our plugins? Are all the marketplace entries up-to-date?
+
+---
+
+Let's make sure everything is ready to install the plugins properly for claude and agy (along with codex)
+
+---
+
+Go ahead and validate everything possible
+
+---
+
+Go ahead
+
+---
+
+Continue the work that was interrupted please
+
+---
+
+What's next?
+
+---
+
+I'll start using once it's installable. Let's get to the next set of work and any polish

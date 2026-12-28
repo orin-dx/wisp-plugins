@@ -1,0 +1,107 @@
+{
+  "cli_version": "0.14.2-nightly.202612240615.360fff117",
+  "checkpoint_id": "01MAZDJM98Y2AKKH4N8F9HJNBS",
+  "session_id": "fe488ca1-70e7-4d4f-81a5-cfc4c89a4e05",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T22:51:01.63636Z",
+  "branch": "feat/v5-eval-runner-and-agy-release",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [
+    "plugins/courier/README.md",
+    "plugins/mason/README.md",
+    "plugins/muse/README.md"
+  ],
+  "agent": "Antigravity",
+  "model": "",
+  "turn_id": "70b005f81689",
+  "previous_checkpoint_id": "01MAXGBAHJDBX0KMFW3578C73B",
+  "token_usage": {
+    "input_tokens": 1119320,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 8263301,
+    "output_tokens": 35138,
+    "api_call_count": 35
+  },
+  "session_token_usage": {
+    "input_tokens": 2918818,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 38916379,
+    "output_tokens": 191622,
+    "api_call_count": 149
+  },
+  "redaction": {
+    "replacements": 215,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 214,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 8
+  },
+  "summary": {
+    "intent": "Audit the wisp-plugins repo against state-of-the-art agent/software-factory patterns (LangChain, Entire, Linear, Stripe, etc.), then converge Claude/AGY/Codex plugins onto a lean topology, add Entire/Linear/Figma+Paper integrations, and get the plugins installable and released across Claude Code, Antigravity (AGY), and Codex.",
+    "outcome": "Audit report, P0 cleanup, and lean convergence were done; the work was ported onto live v5 origin/main as an AGY bundle builder with dual hooks, 4 holdout fixtures, and 4 integration references. It was validated against real Claude/AGY/Codex CLIs, and PR #28 / Trail #586 merged. v5.0.0 is not yet tagged, and the final polish turn (README edits for courier/mason/muse) was in progress without a reported result.",
+    "learnings": {
+      "repo": [
+        "AGY's loader silently skips agents declaring Claude model strings (haiku/sonnet/opus); they must map to AGY tiers (flash_lite/inherit/pro), so a generated dist/agy bundle is needed.",
+        "dist/codex/ and dist/agy/ are generated artifacts; just marketplace-sync / agy-sync must run before just check, which has marketplace-check and agy-check drift gates.",
+        "Agent bodies need a byte-identical <constitution> block and a 5-part ordering, enforced by tests/test_agent_structure.py on v4-era layouts.",
+        "The local checkout was stale (main at v4.4.5, PR #17) while origin/main was at fcf096fd with v5 merged; always fetch before planning work.",
+        "Live main shows mason at 3.2.4 even though PR #26 reportedly bumped it to 5.0.0, so PR #27 may have reverted part of it; this is unverified.",
+        "AGY's native marketplace validation requires zip URL + sha256 sources, so direct installs use GitHub tree URLs under dist/agy/plugins/<id>.",
+        "AGY has no 1:1 equivalent of Claude's SubagentHandback hook (validate-handback.py).",
+        "Hooks pack-inject.py and stop-check.py take a --harness agy flag to emit AGY protojson (injectSteps, decision continue + continuationActive) while leaving Claude output unchanged.",
+        "Reference docs are limited to 120 lines each, and the new design/ concern directory had to be registered in shared/references/README.md and tests/test_reference_integrity.py."
+      ],
+      "code": [
+        {
+          "path": "tools/build-agy-plugins.py",
+          "finding": "Deterministic generator producing dist/agy/plugins/<id>/ from plugins/: maps model tiers, rewrites ${CLAUDE_PLUGIN_ROOT}, materializes shared files without symlinks, and emits strict AGY plugin.json and hooks.json."
+        },
+        {
+          "path": "shared/hooks/stop-check.py",
+          "finding": "Stop hook extended with --harness agy to emit AGY protojson while preserving Claude behavior."
+        },
+        {
+          "path": "tests/fixtures/behavioral/implementation-verification.json",
+          "finding": "Referenced 4 workspaces that did not exist; they now exist under tests/fixtures/behavioral/workspaces/ with seeded defects that baseline tests do not catch."
+        }
+      ],
+      "workflow": [
+        "Running the real harness CLIs (agy plugin validate --strict, claude plugin validate, codex plugin add in a temp HOME/CODEX_HOME) catches issues that static tests miss.",
+        "A fresh-context wisp:verifier subagent given only a brief gave independent verification before shipping.",
+        "Parallel worker subagents on disjoint file partitions worked well for large convergence refactors.",
+        "Entire flow: entire trail create, then entire trail ci-pr to open the GitHub PR, then entire trail ready; gates are checks, findings, approvals.",
+        "Commit signing and hooks can take a while; wait for them before creating the trail."
+      ]
+    },
+    "friction": [
+      "Local main was 10 PRs behind origin, so the first-wave work had to be re-ported onto v5 and some earlier effort was duplicated.",
+      "The sandbox blocked git fetch (.git/FETCH_HEAD lock), so scripts/release.py --dry-run could not run.",
+      "go and the claude CLI were initially not available, which left go-fresh-state and claude validation unverified at times.",
+      "The session was interrupted several times and had to resume with 'pickup where you got interrupted'.",
+      "The AGY marketplace.json fails native validation because of its zip+sha256 requirement."
+    ],
+    "open_items": [
+      "Tag and release v5.0.0: fast-forward main, run just release --dry-run, then just release.",
+      "Check whether mason's 3.2.4 on main is a merge regression from PR #27 overwriting PR #26's 5.0.0 bump.",
+      "Run go test -race on tests/fixtures/behavioral/workspaces/go-fresh-state (go not installed).",
+      "Smoke-test live remote installs of all 5 plugins from GitHub main for AGY, Claude Code, and Codex after release.",
+      "Run the first real mason:evaluate baseline on the 4 holdout workspaces across harnesses and commit harness-evaluation@2 records to docs/evaluations/.",
+      "Build wisp CLI primitives in orin-dx/wisp: validate, persist, expanded brief <stage>, and eval run.",
+      "Add a GitHub Release step that zips dist/agy/plugins/* with SHA-256 digests to support AGY marketplace catalogs.",
+      "Decide on open PR #19 (ci: run checks on merge_group) and prune merged local branches.",
+      "Consider trimming courier and mason agents after baseline evals confirm no regression.",
+      "Finish and verify the in-progress README polish for courier, mason, and muse."
+    ]
+  }
+}
