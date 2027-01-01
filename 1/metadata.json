@@ -1,0 +1,56 @@
+{
+  "cli_version": "0.14.2-nightly.202612300615.dfdbf256a",
+  "checkpoint_id": "01MB9HXEQG452Z10D7H5FTR9N3",
+  "session_id": "fe488ca1-70e7-4d4f-81a5-cfc4c89a4e05",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T21:19:17.766358Z",
+  "branch": "feat/v5.1-lockstep-packs-and-triage",
+  "checkpoints_count": 16,
+  "save_step_count": 1,
+  "files_touched": [
+    ".claude-plugin/marketplace.json",
+    "AGENTS.md",
+    "ARCHITECTURE.md",
+    "dist/codex/plugins/courier/skills/receive-feedback/SKILL.md",
+    "harnesses/codex/plugins/courier/skills/receive-feedback/SKILL.md",
+    "plugins/courier/plugin.json",
+    "plugins/courier/skills/receive-feedback/SKILL.md",
+    "plugins/mason/plugin.json",
+    "plugins/muse/plugin.json"
+  ],
+  "agent": "Antigravity",
+  "model": "",
+  "turn_id": "0394133cce5f",
+  "previous_checkpoint_id": "01MAZDJM98Y2AKKH4N8F9HJNBS",
+  "token_usage": {
+    "input_tokens": 997757,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 12846815,
+    "output_tokens": 80579,
+    "api_call_count": 78
+  },
+  "session_token_usage": {
+    "input_tokens": 3916575,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 51763194,
+    "output_tokens": 272201,
+    "api_call_count": 227
+  },
+  "redaction": {
+    "replacements": 234,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 232,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 24
+  }
+}

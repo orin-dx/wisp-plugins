@@ -3,11 +3,12 @@
   "checkpoint_id": "01MB9HXEQG452Z10D7H5FTR9N3",
   "strategy": "manual-commit",
   "branch": "feat/v5.1-lockstep-packs-and-triage",
-  "checkpoints_count": 1,
+  "checkpoints_count": 17,
   "files_touched": [
     ".claude-plugin/marketplace.json",
     "AGENTS.md",
     "ARCHITECTURE.md",
+    "dist/codex/plugins/courier/skills/receive-feedback/SKILL.md",
     "harnesses/codex/plugins/courier/skills/receive-feedback/SKILL.md",
     "plugins/courier/plugin.json",
     "plugins/courier/skills/receive-feedback/SKILL.md",
@@ -20,17 +21,30 @@
       "transcript": "/0/full.jsonl",
       "content_hash": "/0/content_hash.txt",
       "prompt": ""
+    },
+    {
+      "metadata": "/1/metadata.json",
+      "transcript": "/1/full.jsonl",
+      "content_hash": "/1/content_hash.txt",
+      "prompt": "/1/prompt.txt"
     }
   ],
+  "token_usage": {
+    "input_tokens": 997757,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 12846815,
+    "output_tokens": 80579,
+    "api_call_count": 78
+  },
   "redaction": {
-    "replacements": 1,
+    "replacements": 235,
     "layers": {
-      "betterleaks": 0,
+      "betterleaks": 2,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 1,
       "credentialed_uri": 0,
-      "entropy": 0,
+      "entropy": 232,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
