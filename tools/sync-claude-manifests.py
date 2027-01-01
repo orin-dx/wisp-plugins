@@ -1,29 +1,27 @@
 #!/usr/bin/env python3
-"""Generate every copy of a plugin's version and metadata from its shared plugin manifest.
+"""Generate every copy of the lockstep ecosystem version and plugin metadata from canonical sources.
 
-`plugins/<id>/plugin.json` is the one source for a plugin's version. From it this tool writes:
+The top-level `version` in `marketplace.json` is the single source of truth for the ecosystem and
+every plugin (lockstep versioning). Each `plugins/<id>/plugin.json` remains authoritative for plugin
+identity, description, author, and artifact contracts. From these sources this tool writes:
 
-  - `plugins/<id>/.claude-plugin/plugin.json` (name, version, description, author: the only
-    fields Claude Code defines; it reads a plugin's manifest only from there)
-  - the plugin's entry in `marketplace.json` (version and description) and its description in
-    `.claude-plugin/marketplace.json`
+  - `plugins/<id>/plugin.json` (`version` aligned to `marketplace.json`)
+  - `plugins/<id>/.claude-plugin/plugin.json` (name, version, description, author)
+  - each plugin entry in `marketplace.json` (version and description) and `.claude-plugin/marketplace.json`
   - the `**Version:**` line of `plugins/<id>/README.md`
   - the `version` of `harnesses/codex/plugins/<id>/.codex-plugin/plugin.json`
+  - the Marketplace badge in `README.md`
 
-The ecosystem version has no manifest of its own, so the top-level `version` in `marketplace.json`
-is its source. From it the tool writes the Marketplace badge in `README.md`.
-
-The one deliberate human edit is the CHANGELOG: it carries the release notes. Add the top
-`## [x.y.z]` entry to `plugins/<id>/CHANGELOG.md` (and to `CHANGELOG.md` for the ecosystem)
-to match the version you set. The tool never writes a changelog; it fails when the top entry
-disagrees with the source version.
+The one deliberate human edit is each CHANGELOG: add the top `## [x.y.z]` entry to `CHANGELOG.md`
+and `plugins/<id>/CHANGELOG.md` to match `marketplace.json`. The tool never writes a changelog; it
+fails when any top entry disagrees with the lockstep version.
 
 Usage:
   python3 tools/sync-claude-manifests.py          write the generated copies, then check the changelogs
   python3 tools/sync-claude-manifests.py --check  fail if any generated copy is missing or stale, or a changelog disagrees
 
 Generated copies are never edited by hand; change the source and re-run. Run
-`python3 tools/build-codex-marketplace.py` afterwards so `dist/codex/` picks up the Codex version.
+`just marketplace-sync && just agy-sync` afterwards so `dist/codex/` and `dist/agy/` stay in sync.
 """
 
 from __future__ import annotations
@@ -117,13 +115,23 @@ def sync(root: Path, check: bool) -> tuple[list[str], int]:
             path.parent.mkdir(exist_ok=True)
             path.write_text(wanted, encoding="utf-8")
 
+    ecosystem_version = json.loads((root / "marketplace.json").read_text(encoding="utf-8")).get("version")
+    if not re.fullmatch(SEMVER, str(ecosystem_version)):
+        raise SystemExit(f"marketplace.json: top-level version must be x.y.z, found {ecosystem_version!r}")
+
     sources = sorted(root.glob("plugins/*/plugin.json"))
     if not sources:
         raise SystemExit("no plugins/*/plugin.json found")
-    plugins = {source.parent.name: json.loads(source.read_text(encoding="utf-8")) for source in sources}
-    for plugin_id, manifest in plugins.items():
+    plugins: dict[str, dict] = {}
+    for source in sources:
+        plugin_id = source.parent.name
+        manifest = json.loads(source.read_text(encoding="utf-8"))
         if not re.fullmatch(SEMVER, str(manifest.get("version", ""))):
             raise SystemExit(f"plugins/{plugin_id}/plugin.json: version must be x.y.z, found {manifest.get('version')!r}")
+        aligned_source = replace_version(source.read_text(encoding="utf-8"), CODEX_VERSION_FIELD, ecosystem_version)
+        emit(source, aligned_source, "no `version` field found", f"version is not {ecosystem_version} (lockstep with marketplace.json)")
+        manifest["version"] = ecosystem_version
+        plugins[plugin_id] = manifest
 
     for relative, key, ascii_only in MARKETPLACES:
         path = root / relative
@@ -141,7 +149,7 @@ def sync(root: Path, check: bool) -> tuple[list[str], int]:
     for source in sources:
         plugin_dir = source.parent
         manifest = plugins[plugin_dir.name]
-        version = manifest["version"]
+        version = ecosystem_version
         emit(plugin_dir / ".claude-plugin" / "plugin.json", render(expected_manifest(manifest)), "unreadable", "stale")
 
         readme = plugin_dir / "README.md"
@@ -159,9 +167,6 @@ def sync(root: Path, check: bool) -> tuple[list[str], int]:
         if found:
             problems.append(found)
 
-    ecosystem_version = json.loads((root / "marketplace.json").read_text(encoding="utf-8")).get("version")
-    if not re.fullmatch(SEMVER, str(ecosystem_version)):
-        raise SystemExit(f"marketplace.json: top-level version must be x.y.z, found {ecosystem_version!r}")
     readme = root / "README.md"
     wanted = replace_badge(readme.read_text(encoding="utf-8"), ecosystem_version)
     emit(readme, wanted, "no Marketplace version badge found", f"Marketplace badge is not v{ecosystem_version}")

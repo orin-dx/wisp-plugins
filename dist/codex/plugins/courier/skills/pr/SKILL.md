@@ -30,7 +30,7 @@ Write a concise title and body with:
 
 Use enough summary bullets to explain one coherent change. If the summary reveals independent topics, recommend separate PRs or state the dependency that requires one delivery.
 
-Show the exact title, body, labels, base branch, and repository target before creating anything remotely. Follow `shared/references/delivery/trails.md` for Entire Trail (`entire trail create`) vs. GitHub PR (`shared/references/delivery/github.md`) channel detection and intent-grouped guided review; use `shared/references/delivery/linear.md` for optional Linear MCP issue links and `shared/references/workspace/entire.md` for Checkpoint provenance and post-ship compounding. Create a PR yourself with `gh pr create` only when the repository's instructions say agents open them, and only after explicit user confirmation.
+Show the exact title, body, labels, base branch, and repository target before creating anything remotely. Follow the repository's configured delivery channel (`AGENTS.md` or active packs) and `shared/references/delivery/github.md` for intent-grouped review structure and `gh pr create`, and obtain explicit user confirmation before any remote creation or mutation.
 
 ## Team use
 

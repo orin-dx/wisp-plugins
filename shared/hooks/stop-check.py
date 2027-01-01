@@ -122,6 +122,8 @@ def final_message(event: dict[str, Any]) -> str:
                     text = ""
                 if text.strip():
                     last = text
+            elif record.get("type") == "PLANNER_RESPONSE" and isinstance(record.get("content"), str) and record["content"].strip():
+                last = record["content"]
             elif isinstance(record.get("response"), str) and record["response"].strip():
                 last = record["response"]
     return last

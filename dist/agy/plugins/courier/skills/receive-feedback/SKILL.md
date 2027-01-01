@@ -28,7 +28,7 @@ None. This skill runs in the primary agent. Do not delegate it.
 1. **Gather what exists.** Read the PR diff, the incoming comments, any linked spec or requirement, and the test results from the last run. Run the project's checks only if the user asks; otherwise report results as "not provided" and set the counts to 0.
 2. **Summarize the diff** in a few lines of what changed and why, from the author's side.
 3. **List open questions** the author knew about, plus questions the comments raise that the diff and spec do not answer. Do not invent any.
-4. **Present the package**, then offer to draft replies. Replies are posted through `courier/post-review` after the user confirms.
+4. **Present the package**, then hand confirmed code changes to `wisp:fix` (and contested claims to `wisp:adversary`) before drafting replies. Replies are posted through `courier/post-review` after the user confirms.
 </workflow>
 
 <rules>

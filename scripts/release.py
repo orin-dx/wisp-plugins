@@ -3,10 +3,9 @@
 
 Usage: python3 scripts/release.py [--dry-run] [--yes] [--notes FILE]   (or: just release)
 
-On a clean checkout of origin/main whose checks pass, it creates one annotated ecosystem tag (`vX.Y.Z`, the
-marketplace version) and one `<plugin>--vA.B.C` tag per plugin version not yet tagged, pushes them, and creates the
-GitHub release from the notes. Tags are signed by your git configuration. It shows the plan and asks before it
-changes anything; `--dry-run` stops after showing it.
+On a clean checkout of origin/main whose checks pass, it creates one annotated lockstep ecosystem tag (`vX.Y.Z`, the
+marketplace version), pushes it, and creates the GitHub release from the notes. Tags are signed by your git
+configuration. It shows the plan and asks before it changes anything; `--dry-run` stops after showing it.
 
 Notes: `--notes FILE`, else `docs/releases/vX.Y.Z.md` if it exists, else the top CHANGELOG.md entry.
 """
@@ -25,12 +24,9 @@ ENTRY = re.compile(r"^## \[(?P<version>\d+\.\d+\.\d+)\][^\n]*?(?: — (?P<name>[
 
 
 def tags_to_create(root: Path, existing: set[str]) -> list[tuple[str, str]]:
-    """The ecosystem tag and each plugin tag that does not exist yet, as (tag, annotation)."""
+    """The lockstep ecosystem tag if it does not exist yet, as (tag, annotation)."""
     ecosystem = json.loads((root / "marketplace.json").read_text(encoding="utf-8"))["version"]
     planned = [(f"v{ecosystem}", f"v{ecosystem}")]
-    for manifest in sorted(root.glob("plugins/*/plugin.json")):
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-        planned.append((f"{manifest.parent.name}--v{data['version']}", f"{manifest.parent.name} {data['version']}"))
     return [(tag, note) for tag, note in planned if tag not in existing]
 
 

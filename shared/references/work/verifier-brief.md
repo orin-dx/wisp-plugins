@@ -37,7 +37,7 @@ A brief that fails these is returned as a fail with a blocker on criterion `brie
 
 - Treats the brief's outcomes and constraints as the criteria and the evidence list as leads, not proof.
 - Runs the changed code on representative and edge inputs from the brief, the build, or a render, per `shared/references/verification/evidence.md`.
-- Searches for the same mistake where it is likely to repeat: callers, siblings with the same responsibility, generated copies.
+- Searches for the same mistake where it is likely to repeat: callers, siblings with the same responsibility, generated copies, or an owning boundary left split after a local patch.
 - Returns `verdict@3` with blockers that cite evidence and state the change required.
 
 ## Rounds

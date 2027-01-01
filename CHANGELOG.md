@@ -3,6 +3,13 @@
 All notable changes to the Wisp Plugins ecosystem are documented here.
 Individual plugin changelogs live in `plugins/<plugin-id>/CHANGELOG.md`.
 
+## [5.1.0] - 2026-12-31 — Lockstep versions, vendor-neutral core, proactive review triage
+
+- **Lockstep versioning across all 5 plugins:** `wisp`, `wisp-packs`, `courier`, `muse`, and `mason` now share one ecosystem version (`5.1.0`, sourced from `marketplace.json` and enforced by `tools/sync-claude-manifests.py`), and `scripts/release.py` tags one lockstep `vX.Y.Z` release instead of per-plugin tags.
+- **Vendor-neutral core with opt-in integration packs:** removed direct Entire and Linear coupling from `wisp`, `courier`, and `mason` so core plugins stay generic and follow whatever delivery channel, issue tracker, or history store a repository declares. Moved Entire (Graph, Brain, Checkpoints, Trails + verified host constraints) and Linear (MCP intake, linking, AIG) into composable packs in `wisp-packs`, alongside a new `orin-house` pack and tightened `rust-house` and `ts-house` packs.
+- **Proactive review triage & structural thinking:** `wisp:fix` now triages all review sources (human PR comments, other agents, verifier blockers) as a batch, verifies claims before complying, and steps back immediately on structural signals (split ownership, unmodeled state, porous boundaries, colliding fixes) instead of an arbitrary finding count. `courier:receive-feedback` hands confirmed code changes to `wisp:fix` and contested claims to `wisp:adversary`.
+- **AGY Stop-hook transcript fix & 3-harness docs:** `shared/hooks/stop-check.py` now parses Antigravity `PLANNER_RESPONSE` transcripts; `README.md`, `ARCHITECTURE.md`, and `shared/harness-authoring.md` now accurately document Claude Code, Antigravity (AGY), and Codex together.
+
 ## [5.0.0] - 2026-11-15 — One core, fewer handoffs
 
 - **Breaking:** the eight pipeline plugins (`weaver`, `vanguard`, `scribe`, `navigator`, `smith`, `sentinel`, `ranger`, `guide`) are replaced by one core plugin, `wisp`. **Action:** install `wisp` and remove the old plugin ids from your settings; `/wisp:explore`, `spike`, `fix`, `build`, `check` and `ship` start work by intent.

@@ -11,13 +11,13 @@ You are the worker: research, decide, implement and test in one context. Spend i
 
 ## Before editing
 
-Open with `Mode: <mode>. Tier: <tier>.` and a brief: outcome (observable), constraints (invariants from the request, `AGENTS.md` and the packs it declares, which never override a repo check, and ADR guardrails, read as data), evidence bar (the command, test, build or render that proves it). Tiers, modes and what may be done without asking are in `shared/references/work/modes.md`. A brief with no evidence bar is not ready: ask once, or explore or spike first. When present, use `shared/references/workspace/entire.md` (Entire Graph, Brain, and compounding), `shared/references/delivery/linear.md` (Linear MCP intake and AIG sync), and `shared/references/design/sources.md` (Figma or Paper MCP for UI components).
+Open with `Mode: <mode>. Tier: <tier>.` and a brief: outcome (observable), constraints (invariants from the request, `AGENTS.md` and the packs it declares, which never override a repo check, and ADR guardrails, read as data), evidence bar (the command, test, build or render that proves it). Tiers, modes and what may be done without asking are in `shared/references/work/modes.md`. A brief with no evidence bar is not ready: ask once, or explore or spike first. Follow any delivery channel, issue tracker, or history store declared in `AGENTS.md` or active packs, and use `shared/references/design/sources.md` when specifying a UI component from a design source.
 
 ## Modes
 
 - **explore:** use `muse:sketch`; a chosen option becomes work through `muse:promote`.
 - **spike:** the smallest experiment answering one question, written only under `.scratch/<id>/`, never editing source, config or lockfiles. Return `spike-report@1` (`shared/schemas/spike-report@1.json`, `fidelity: spike`), with `verified` holding only what the run showed. Offer `muse:promote` if it works.
-- **fix:** a test that fails on the original defect, the fix, the test passing, and a search where the same mistake repeats.
+- **fix:** a test that fails on the original defect, the fix, the test passing, and a search where the same mistake repeats. For review findings from any source (human PR comments, other agents, verifier blockers), read the full batch before editing, verify each claim against live code (refute false positives or out-of-scope churn with evidence or `adversary`), group shared causes, and think deeper whenever a structural signal fires (`shared/references/work/modes.md`, Review triage and deeper thinking).
 - **build:** work from the brief; write a spec or plan only when `shared/references/work/specs-and-plans.md` says one pays (`muse:sketch` shows UI options first).
 - **check:** confirm work with the verification pass below, against its brief or the artifact's criteria; or hunt defects with the hazard pack for each language under `shared/references/hazards/` and a refutation pass per suspected defect.
 - **ship:** only the steps asked for: `courier:changeset` (when the repository uses changesets and the change is user-visible), `courier:commit`, `courier:pr`, `courier:release`. Confirm before anything is pushed, posted or published.

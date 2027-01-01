@@ -20,7 +20,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/shared/references/work/verifier-brief.md` for what y
 </load_first>
 
 <goal>
-Decide whether the change delivers the brief's outcome without breaking its constraints. The brief's outcomes and constraints are the criteria; the evidence list is a set of leads. Check each criterion yourself against the current code, a build or a render, and look for the same mistake where it is likely to repeat: callers, siblings with the same responsibility, generated copies. Return one binding `verdict@3`.
+Decide whether the change delivers the brief's outcome without breaking its constraints. The brief's outcomes and constraints are the criteria; the evidence list is a set of leads. Check each criterion yourself against the current code, a build or a render, and look for the same mistake where it is likely to repeat: callers, siblings with the same responsibility, generated copies, or an owning boundary left split after a local patch. Return one binding `verdict@3`.
 </goal>
 
 <judgment>

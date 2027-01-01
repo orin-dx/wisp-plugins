@@ -29,7 +29,7 @@
     },
     {
       "name": "wisp-packs",
-      "description": "House packs: plain markdown on how the owner builds (rust-house, ts-house), applied when a repo's AGENTS.md has a Packs: line or on /wisp-packs:load. Commands: load, list, suggest.",
+      "description": "House packs: plain markdown on how the owner builds and integrates tools (rust-house, ts-house, entire, linear, orin-house), applied when a repo's AGENTS.md has a Packs: line or on /wisp-packs:load. Commands: load, list, suggest.",
       "source": "./plugins/wisp-packs"
     }
   ]

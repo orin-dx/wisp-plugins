@@ -2,6 +2,14 @@
 
 — wisp
 
+## [5.1.0] - 2026-12-31
+
+### Changed
+- Aligned version to ecosystem lockstep (`5.1.0`).
+- **Proactive review triage:** `fix` mode now triages incoming review findings from any source (human PR comments, other agents, verifier blockers) as a batch, verifies claims before complying, and steps back on structural signals (split ownership, unmodeled state, porous boundary, colliding fixes) instead of patching symptoms one by one.
+- **Vendor-neutral core:** decoupled `work` from direct Entire and Linear references in favor of generic extension hooks that honor `AGENTS.md` and active `wisp-packs`.
+- **AGY Stop hook fix:** `shared/hooks/stop-check.py` now reads Antigravity `PLANNER_RESPONSE` transcript entries.
+
 ## [1.0.1] - 2026-11-16
 
 ### Changed

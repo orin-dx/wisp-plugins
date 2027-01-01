@@ -2,6 +2,11 @@
 
 — muse
 
+## [5.1.0] - 2026-12-31
+
+### Changed
+- Aligned version to ecosystem lockstep (`5.1.0`).
+
 ## [5.0.0] - 2026-11-15
 
 ### Removed

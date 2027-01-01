@@ -1,6 +1,6 @@
 # wisp-packs — House Packs
 
-**Stage:** Any · **Output:** none (packs shape how work is done) · **Version:** 1.0.0
+**Stage:** Any · **Output:** none (packs shape how work is done) · **Version:** 5.1.0
 
 A pack is a short markdown file on how this owner builds in one area: when it applies, what we do differently from what a model would default to, the checks that prove it, and a file to imitate. Packs are mined from real repos and review findings, not written from scratch. A repo opts in with one line.
 
@@ -29,6 +29,9 @@ A pack is a short markdown file on how this owner builds in one area: when it ap
 | :--- | :--- |
 | `rust-house` | The repo is a Rust workspace |
 | `ts-house` | The repo has TypeScript packages or apps built with pnpm |
+| `entire` | The repo uses Entire (Graph, Brain, Checkpoints, Entire Trails) |
+| `linear` | The repo tracks work in Linear (Linear MCP intake, linking, and AIG sync) |
+| `orin-house` | The repo uses Orin DX cross-language conventions (signed commits, `.worktrees/`, Callisto changesets, writing and ADR rules) |
 
 ---
 

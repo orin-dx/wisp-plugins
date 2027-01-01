@@ -23,15 +23,12 @@
         "shared/references/delivery/changesets.md",
         "shared/references/delivery/commits.md",
         "shared/references/delivery/github.md",
-        "shared/references/delivery/linear.md",
-        "shared/references/delivery/trails.md",
-        "shared/references/workspace/entire.md",
         "shared/references/authoring/voice.md"
       ]
     },
     {
       "id": "mason",
-      "runtime_files": ["shared/schemas", "shared/constitution.md", "shared/harness-authoring.md", "shared/references/evaluation/behavioral.md", "shared/references/workspace/entire.md"]
+      "runtime_files": ["shared/schemas", "shared/constitution.md", "shared/harness-authoring.md", "shared/references/evaluation/behavioral.md"]
     },
     {
       "id": "muse",
@@ -47,7 +44,6 @@
         "shared/schemas/spike-report@1.json",
         "shared/schemas/verdict@3.json",
         "shared/references/architecture/decision-records.md",
-        "shared/references/delivery/linear.md",
         "shared/references/design/sources.md",
         "shared/references/hazards",
         "shared/references/tooling/context.md",
@@ -57,8 +53,7 @@
         "shared/references/work/modes.md",
         "shared/references/work/specs-and-plans.md",
         "shared/references/work/verifier-brief.md",
-        "shared/references/workspace/conventions.md",
-        "shared/references/workspace/entire.md"
+        "shared/references/workspace/conventions.md"
       ]
     },
     {

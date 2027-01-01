@@ -2,6 +2,13 @@
 
 — courier
 
+## [5.1.0] - 2026-12-31
+
+### Changed
+- Aligned version to ecosystem lockstep (`5.1.0`).
+- Decoupled `courier:pr` from direct Entire and Linear references; it now follows whatever delivery channel and issue tracker `AGENTS.md` or active `wisp-packs` declare.
+- `courier:receive-feedback` now hands confirmed code changes to `wisp:fix` (and contested claims to `wisp:adversary`) before drafting replies for `courier:post-review`.
+
 ## [5.0.0] - 2026-11-15
 
 ### Removed

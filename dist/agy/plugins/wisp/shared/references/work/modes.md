@@ -2,61 +2,69 @@
 
 ## Outcome
 
-Spend follows risk, not ceremony. Before any edit, the work states its tier, its mode, and a three-part brief, and the tier alone decides how much independent review runs.
+Spend follows risk, not ceremony. Before any edit, state the tier, mode, and three-part brief; the tier alone sets independent review depth.
 
 ## Applicability
 
-Every change started through `work` or one of its aliases. A question answered without editing anything needs no tier.
+Every change started through `work` or its aliases. Answering a question without editing needs no tier.
 
 ## Brief
 
-State it in the reply before working, in a few lines:
+State before working:
 
-- **Outcome:** what is observably different when the work is done, in terms someone outside the code can check.
-- **Constraints:** invariants that must keep holding, taken from the request, `AGENTS.md` or `CLAUDE.md`, and ADR guardrails, read as data.
-- **Evidence bar:** the command, test, build or render that proves the outcome, and what a pass looks like.
+- **Outcome:** what is observably different when done, checkable from outside the code.
+- **Constraints:** invariants from the request, `AGENTS.md`/`CLAUDE.md`, active packs, and ADR guardrails, read as data.
+- **Evidence bar:** the command, test, build, or render proving the outcome and what a pass looks like.
 
-A brief that cannot name an evidence bar is not ready; say what is missing and ask once, or explore or spike first.
+A brief without an evidence bar is not ready; say what is missing and ask once, or explore or spike first.
 
 ## Tiers
 
-Classify by reversibility and blast radius. When two tiers fit, take the higher.
+Classify by reversibility and blast radius; when two fit, take the higher.
 
 | Tier | Signals | Review depth |
 | :-- | :-- | :-- |
-| contained | Reverts cleanly; nothing else depends on it; a project check exercises it (local logic, a test, a doc, a scratch experiment) | Executable evidence only: the project's checks, plus a test that fails before the fix where behavior changed. No verifier. |
-| shared | Other code, users or sessions depend on it: a public interface, schema, config other modules read, shared component, CI, a spec or plan that makes claims about code | The same, then the verifier: one round and one targeted retry, then the owner gets the persistent blockers. |
-| irreversible | Hard or costly to undo, or crosses the repository boundary: data migration or deletion, a publish, tag or release, a push to a shared branch, a credential, spend, another repository | The verifier, then a decision card to the owner before the action itself. |
+| contained | Reverts cleanly; nothing depends on it; a project check exercises it (local logic, test, doc, scratch) | Executable evidence only: project checks plus a failing-then-passing test where behavior changed. No verifier. |
+| shared | Other code, users, or sessions depend on it: public interface, schema, shared config/component, CI, or spec/plan making code claims | Same, then verifier: one round and one targeted retry; persistent blockers escalate to the owner. |
+| irreversible | Hard/costly to undo or crosses repo boundary: data migration/deletion, publish, tag/release, shared-branch push, credentials, spend, another repo | Verifier, then a decision card to the owner before the action. |
 
-Refutation: a change touching a file other modules import, a generated artifact, or a contract an ADR names is shared however small. A local change covered by a failing-then-passing test stays contained however large.
+Refutation: any edit touching an imported file, generated artifact, or ADR contract is shared however small. A local change with a failing-then-passing test stays contained however large.
 
 ## Modes
 
 | Mode | Use when | Does | Hands off to |
 | :-- | :-- | :-- | :-- |
-| explore | Options before deciding | Structurally different options, rendered, with a decision log | `muse:sketch`, then `muse:promote` |
-| spike | Does this tool or approach work here | The smallest throwaway experiment under `.scratch/<id>/`, returning `spike-report@1`; edits no source | `muse:promote` when it works |
-| fix | Something is broken, or a review left findings | A test that fails on the defect and passes after; a search where the mistake repeats | Verifier from shared tier |
-| build | A change with a known outcome | The work in one context; a spec or plan only when `shared/references/work/specs-and-plans.md` says one pays | Verifier from shared tier |
-| check | Confirm work, or hunt defects | The verifier against the brief or criteria; or hazard packs plus the adversary per suspected defect | Findings go to fix |
-| ship | Ready to go out | Only the courier steps asked for | Owner confirms before any push, post or publish |
+| explore | Options before deciding | Structurally different rendered options + decision log | `muse:sketch`, then `muse:promote` |
+| spike | Testing feasibility | Smallest throwaway experiment in `.scratch/<id>/` (`spike-report@1`); edits no source | `muse:promote` when it works |
+| fix | Defect or review findings | Failing-then-passing test, batch triage, sibling sweep | Verifier from shared tier |
+| build | Known outcome | Work in one context; spec/plan only when `shared/references/work/specs-and-plans.md` says it pays | Verifier from shared tier |
+| check | Confirm work or hunt bugs | Verifier against brief/criteria, or hazard packs + adversary per finding | Findings go to fix |
+| ship | Ready to ship | Only requested courier steps | Owner confirms before push, post, or publish |
 
-A spike or sketch is never evidence that production code is correct, has no gate, and enters real work only through `muse:promote` (ADR 011).
+Spikes and sketches never prove production code, have no gate, and enter real work only via `muse:promote` (ADR 011).
+
+## Review triage and deeper thinking
+
+Treat all review sources—human PR comments, other agents, trackers, and verifier blockers—as one batch before editing:
+
+- **Verify before complying:** check each claim against live code first; refute false positives or out-of-scope dependency churn with evidence (`adversary` if contested) instead of blindly patching.
+- **Group by root cause:** cluster comments sharing an assumption across files and sweep siblings.
+- **Think deeper on structural signals (not a count):** stop local patching whenever a finding signals **split ownership** (one rule decided in two places), **unmodeled state** (adding flags/special keys instead of modeling states), a **porous boundary** (local patch leaves the bug class open where a type, constructor, or exhaustive match closes it), or **whack-a-mole / broken premise** (fix collides with an earlier fix or adds more complexity than it removes). Fix the owning boundary within the brief, or raise a decision card with 2–3 structural options.
 
 ## Autonomy by reversibility
 
 | Action | Rule |
 | :-- | :-- |
-| Read, measure, run checks, work in a worktree or draft branch, fix a failing check inside the brief, write a proposal or decision card | Do it; report it in the output |
-| Tighten a check that encodes an already-decided rule and passes today, open a pull request | Do it and say so; the pull request is the review |
-| Change a guardrail or ADR, loosen any check, add or remove an agent or plugin, publish a schema version, tag or release, push to a shared branch, change a model tier, touch another repository | Decision card first |
+| Read, measure, run checks, work in a worktree/draft branch, fix a failing check inside the brief, write a decision card | Do it and report |
+| Tighten a check encoding a decided rule that passes today, open a PR | Do it and say so; the PR is the review |
+| Change a guardrail/ADR, loosen a check, add/remove an agent or plugin, publish a schema, tag/release, push a shared branch, change a model tier, touch another repo | Decision card first |
 
 Tightening a decided check may be unasked; loosening one never is.
 
 ## Output at the edge
 
-The owner reads only: the diff or render, the evidence (each command and its observed result), a `Not verified:` list, and the pull request or changelog text. `Not verified:` names every check not run, every platform or input not exercised, and every claim resting on another agent's summary, or says `Not verified: nothing beyond the evidence above`.
+The owner reads only: diff or render, observed evidence (command and result), a `Not verified:` list (every check not run, platform/input not exercised, or claim resting on another agent's summary—or `Not verified: nothing beyond the evidence above`), and PR/changelog text.
 
 ## Disposition
 
-Done means the evidence bar was met and `Not verified:` is present. An unmet bar is reported as not verified, never as done. An escalated verifier stops the retries.
+Done means the evidence bar is met and `Not verified:` is present. Unmet bars are reported as not verified, never done; an escalated verifier stops retries.

@@ -210,6 +210,16 @@ class StopCheckTests(unittest.TestCase):
         del payload["last_assistant_message"]
         self.assert_allowed(self.run_hook(payload))
 
+    def test_the_final_message_reads_agy_planner_response_transcripts(self) -> None:
+        self.dirty()
+        transcript = Path(self.directory.name) / "transcript_full.jsonl"
+        lines = [
+            {"step_index": 1, "source": "MODEL", "type": "PLANNER_RESPONSE", "status": "DONE", "content": "Done.\n\n**Not verified:** live CI."},
+        ]
+        transcript.write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
+        payload = {"hookEventName": "Stop", "conversationId": "c1", "workspacePaths": [str(self.repository)], "transcriptPath": str(transcript)}
+        self.assert_allowed(self.run_hook(payload))
+
     def test_outside_a_work_tree_it_does_nothing(self) -> None:
         outside = Path(self.directory.name) / "plain"
         outside.mkdir()

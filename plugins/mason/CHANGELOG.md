@@ -2,6 +2,12 @@
 
 — mason
 
+## [5.1.0] - 2026-12-31
+
+### Changed
+- Aligned version to ecosystem lockstep (`5.1.0`).
+- Decoupled `mason:evaluate` from direct Entire references so behavioral evaluation stays vendor-neutral.
+
 ## [3.2.4] - 2026-11-14
 
 ### Changed

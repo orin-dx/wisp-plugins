@@ -186,7 +186,7 @@ On `fail`, the orchestrator passes **only the blockers array** back to the produ
 
 `retry_count` is tracked inside `verdict@3`; the caller sets it to the number of earlier rounds (0 in round one) and passes the prior blockers on a retry. A fail at `retry_count` 1 or later, or a repeated blocker, adds an `escalation_required` blocker and goes to a human.
 
-A Claude Code hook enforces part of this. `shared/hooks/validate-handback.py` denies an exit-gate handback that does not conform to `verdict@3` or that goes past the two-round limit without escalating (ADR 012, 015); it runs only in auto mode for local subagents and fails open, and a plugin registers it through `plugins/<id>/hooks/hooks.json`. The routing guard that redirected a direct agent call to its skill is gone: v5 has a single entry point, so the guard's job moves there. Codex and Antigravity have no equivalent hook; they rely on the skill text and the same prompt rules.
+A Claude Code hook enforces part of this. `shared/hooks/validate-handback.py` denies an exit-gate handback that does not conform to `verdict@3` or that goes past the two-round limit without escalating (ADR 012, 015); it runs only in auto mode for local subagents and fails open, and `wisp` registers it through `plugins/wisp/hooks/hooks.json`. Antigravity (AGY) ships native `Stop` (`wisp-stop-check`) and `SessionStart` (`wisp-pack-inject`) hooks in `dist/agy/plugins/*/hooks.json`, while handback validation on AGY and all hook-backed rules on Codex rely on skill text and prompt rules.
 
 ---
 
@@ -232,7 +232,7 @@ Codex skills and role cards use native structures. Cross-harness parity applies 
 
 ## 8. Cross-Harness Distribution
 
-The repository has one lifecycle contract and harness-specific execution packages. Claude Code and AGY consume the authored plugins directly; Codex consumes a generated, materialized marketplace. No custom server framework is required.
+The repository has one lifecycle contract and three harness-specific execution packages: Claude Code consumes the authored `plugins/` tree directly, Antigravity (AGY) consumes a generated strict bundle in `dist/agy/` (`tools/build-agy-plugins.py`, plus release zip + `agy-marketplace.json` assets via `.github/workflows/release-agy.yml`), and Codex consumes a generated materialized marketplace in `dist/codex/` (`tools/build-codex-marketplace.py`). No custom server framework is required.
 
 ```mermaid
 %%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 56}, 'themeVariables': {'fontFamily': 'Inter, ui-sans-serif, system-ui, sans-serif', 'fontSize': '14px', 'lineColor': '#94a3b8', 'edgeLabelBackground': '#ffffff'}}}%%
@@ -242,28 +242,31 @@ flowchart LR
     classDef engine fill:#f5f3ff,stroke:#8b5cf6,stroke-width:1.5px,color:#4c1d95,rx:10px,ry:10px;
     classDef output fill:#ecfdf5,stroke:#10b981,stroke-width:1.5px,color:#064e3b,rx:10px,ry:10px,font-weight:600;
 
-    ClaudeSource["<b>Claude source</b><br/>manifest · skills · agents"] --> Claude(["Claude Code + AGY<br/>source marketplace"])
-    SharedManifest[("<b>Shared manifest</b><br/>ID · version · contracts")] --> Build["<b>Codex generator</b><br/>validate + materialize"]
+    ClaudeSource["<b>Claude source</b><br/>manifest · skills · agents"] --> Claude(["Claude Code<br/>source marketplace"])
+    ClaudeSource --> AgyBuild["<b>AGY generator</b><br/>lanes · hooks · materialize"]
+    Schemas[("<b>Shared schemas</b><br/>versioned contracts")] --> Claude
+    Schemas --> AgyBuild
+    Schemas --> Build
+    AgyBuild --> Agy(["Antigravity (AGY)<br/><code>dist/agy</code> + release zips"])
+    SharedManifest[("<b>Shared manifest</b><br/>ID · lockstep version")] --> Build["<b>Codex generator</b><br/>validate + materialize"]
     CodexSource["<b>Native Codex source</b><br/>manifest · skills · resources"] --> Build
     Catalog[("<b>Codex catalog</b><br/>order · runtime files")] --> Build
-    Schemas[("<b>Shared schemas</b><br/>versioned contracts")] --> Claude
-    Schemas --> Build
     Build --> Codex(["Codex<br/>generated marketplace"])
 
     class ClaudeSource,CodexSource source
     class SharedManifest,Catalog,Schemas store
-    class Build engine
-    class Claude,Codex output
+    class AgyBuild,Build engine
+    class Claude,Agy,Codex output
 ```
 
-| Concern | Claude Code and AGY | Codex |
-| :--- | :--- | :--- |
-| Plugin metadata | `plugins/<id>/plugin.json` | Native `.codex-plugin/plugin.json`, version- and author-checked against the shared manifest |
-| Workflow implementation | Authored skills and specialist agents | Separately authored skills in `harnesses/codex/plugins/<id>/skills/` |
-| Delegation | Named agents where the host supports them | Optional agent teams using packaged cognitive-mode role cards; complete single-agent fallback |
-| Durable handoffs | Versioned JSON schemas in `shared/schemas/` | Identical bytes materialized only where the native workflow needs them |
-| Runtime paths | Relative paths; source symlinks may provide shared context | Regular files only; generated output contains no symlinks |
-| Marketplace root | Repository root marketplace files | `.agents/plugins/marketplace.json`, pointing at `dist/codex/` |
+| Concern | Claude Code | Antigravity (AGY) | Codex |
+| :--- | :--- | :--- | :--- |
+| Plugin metadata | `plugins/<id>/plugin.json` (lockstep with `marketplace.json`) | Generated strict `dist/agy/plugins/<id>/plugin.json` with logo | Native `.codex-plugin/plugin.json`, lockstep-checked against shared manifest |
+| Workflow implementation | Authored skills and specialist agents | Generated from `plugins/` with AGY model lanes (`flash_lite`, `inherit`, `pro`) and rewritten plugin-root paths | Separately authored skills in `harnesses/codex/plugins/<id>/skills/` |
+| Delegation | Named agents | Named agents | Optional agent teams using packaged role cards; complete single-agent fallback |
+| Hooks | `Stop`, `SessionStart`, `PreToolUse SubagentHandback` | Native `hooks.json` (`Stop` for `wisp`, `SessionStart` for `wisp-packs`) | Prompt-carried rules |
+| Runtime paths | Relative paths; source symlinks may provide shared context | Regular files only; no symlinks | Regular files only; no symlinks |
+| Marketplace root | `.claude-plugin/marketplace.json` | `dist/agy/plugins/<id>/` + release `agy-marketplace.json` | `.agents/plugins/marketplace.json`, pointing at `dist/codex/` |
 
 `plugins/<id>/plugin.json` remains authoritative for shared ID, version, author, and produced/consumed artifacts. `harnesses/codex/plugins/<id>/` owns the Codex manifest, skills, category, capability, resource, and team-use choices. `harnesses/codex/catalog.json` owns marketplace order and runtime-file materialization. `tools/build-codex-marketplace.py` atomically packages `dist/codex` and writes the root discovery manifest; generated files are reviewed and released with their sources, never edited by hand.
 
@@ -352,19 +355,21 @@ Validation is layered so each check owns a distinct failure class.
 | JSON shape | `jq` in CI | Invalid marketplace, manifest, schema, or Codex catalog JSON |
 | Source wiring | `shared/scripts/validate-wiring.sh` | Missing schema files or producer/consumer declarations with no source |
 | Source documentation | `scripts/check-skills-doc.sh` | Documented skills without a matching source directory |
-| Version consistency | `tools/sync-claude-manifests.py --check` (`just versions` runs it via `scripts/check-versions.sh`) | A README, marketplace entry, badge, or Claude or Codex manifest version that differs from its source (`plugin.json`; `marketplace.json` for the ecosystem), or a CHANGELOG top entry that disagrees |
+| Version consistency | `tools/sync-claude-manifests.py --check` (`just versions` runs it via `scripts/check-versions.sh`) | Any plugin manifest, README, marketplace entry, badge, Codex manifest, or CHANGELOG top entry that drifts from the lockstep version in `marketplace.json` |
 | Reference size | `scripts/check-reference-size.sh` | Mixed-concern runtime guidance that exceeds the context cap |
+| ADR style | `scripts/check-adr-style.py` | Decision records that read as session logs or bundle multiple decisions |
 | Platform limits | `scripts/check-platform-limits.py` | Broken cross-references, invalid skill metadata, and agent or skill descriptions over the budgets hosts enforce |
 | Claude manifests | `tools/sync-claude-manifests.py --check` | A plugin's `.claude-plugin/plugin.json` or marketplace description that differs from its `plugin.json` |
-| Hook behavior | `tests/test_handback_validator.py`, `tests/test_route_guard.py` | A gate handback or routing decision that no longer follows the documented rules |
+| Hook & AGY bundle behavior | `tests/test_handback_validator.py`, `tests/test_wisp_core.py`, `tests/test_wisp_packs.py`, `tests/test_agy_plugins.py` | Regressions in Stop, SessionStart, handback hooks, AGY model lanes, or deterministic release zip packaging |
+| Behavioral eval isolation | `tests/test_behavioral_eval_runner.py` | Hidden-oracle leakage or invalid `evaluation-run@1` output from `tools/run-behavioral-eval.py` |
 | Reference integrity | `tests/test_reference_integrity.py` | Non-concern paths, broken exact paths, or runtime references with no caller |
 | Native build behavior | `tests/test_build_codex_marketplace.py` | Native manifest/skill rewriting, source/native skill drift, version drift, stale output retention, unsafe runtime collisions, and symlink output |
 | Native source contract | `tests/test_codex_native_sources.py` | Missing native sources, invalid required manifest or skill metadata, source/native skill inventory drift, or rewritten release files |
 | Cross-harness compatibility | `tests/test_cross_harness_artifacts.py` | Changed portable contract bytes or missing lifecycle producer/consumer links |
-| Release drift | `tools/build-codex-marketplace.py --check` | Generated root discovery or `dist/codex` artifacts that differ from source inputs |
-| Diagram syntax | `scripts/check-mermaid.sh` | Markdown diagrams that cannot render |
+| Release drift | `tools/build-codex-marketplace.py --check`, `tools/build-agy-plugins.py --check` | Generated Codex or AGY bundles that differ from source inputs |
+| Diagram syntax | `node scripts/check-mermaid.mjs` | Markdown diagrams that cannot render |
 
-CI runs `just manifests`, `test`, `versions`, `skills-doc`, `reference-size`, `platform-limits`, `claude-manifests`, `marketplace-check`, `mermaid`, and `wiring`. The release payload and its native-source, catalog, and schema change belong in the same review; a generated-only change is not a valid release.
+CI runs `just manifests`, `test`, `versions`, `skills-doc`, `reference-size`, `adr-style`, `platform-limits`, `claude-manifests`, `marketplace-check`, `agy-check`, `mermaid`, and `wiring`. The release payload and its native-source, catalog, and schema change belong in the same review; a generated-only change is not a valid release.
 
 ## 12. Failure Containment and Compatibility Boundaries
 
