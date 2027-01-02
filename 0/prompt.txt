@@ -1,0 +1,135 @@
+Let's audit our repo, considering the state of art for existing models. Consider what others are doing, what is working for software factories and knowledge factories. See what langchain and other industry leaders are doing that we can leverage. See what entire and linear have published about their workflows and what we can learn.
+
+---
+
+1. absolutely, lets converge
+2. you tell me what is the biggest band for our buck
+3. Would be great to lean on integration with entire and linear, These are best of breed I think. For design we can consider figma and paper
+4. yes cleanup and move forward quickly please
+
+---
+
+Yes, do all work that can be done in parallel. Work swiftly, avoid unecessary human ceremony, focus on simple, elegant and avoid over-engineering
+
+---
+
+Everything setup for agy plugins too?
+
+---
+
+What is your suggested release strategy levering entire? Any work we should do on wisp?
+
+---
+
+pickup where you got interrupted please
+
+---
+
+Can we plan this out using our agents/skills themselves?
+
+---
+
+have we pushed and merged the latest work for our plugins? Are all the marketplace entries up-to-date?
+
+---
+
+Let's make sure everything is ready to install the plugins properly for claude and agy (along with codex)
+
+---
+
+Go ahead and validate everything possible
+
+---
+
+Go ahead
+
+---
+
+Continue the work that was interrupted please
+
+---
+
+What's next?
+
+---
+
+I'll start using once it's installable. Let's get to the next set of work and any polish
+
+---
+
+Ship what we have I guess
+
+---
+
+FYI:
+
+❯ ✘ navigator @ wisp-plugins   user
+    Plugin "navigator" not found in marketplace "wisp-plugins"
+  ✘ vanguard @ wisp-plugins    user
+    Plugin "vanguard" not found in marketplace "wisp-plugins"
+  ✘ weaver @ wisp-plugins      user
+    Plugin "weaver" not found in marketplace "wisp-plugins"
+
+---
+
+What is this when installing in claude???
+
+---
+
+That means we need to cleanup the marketplaces
+
+---
+
+✘ plugin:rust-analyzer-lsp:rust-analyzer
+    LSP server plugin:rust-analyzer-lsp:rust-analyzer crashed with exit code 1
+  ✘ plugin:rust-analyzer-lsp:rust-analyzer
+    LSP server 'plugin:rust-analyzer-lsp:rust-analyzer' exceeded max crash recovery attempts (3); last crash: LSP server plugin:rust-analyzer-lsp:rust-analyzer crashed wi…
+
+---
+
+Can we cleanup our repos and setups?
+
+---
+
+Anything we have in our repos that should go in our wisp packs?
+
+---
+
+Have we updated the docs and readme, architecture, etc?
+muse, mason, and courier still available?
+
+---
+
+We should align versioning I think otherwise it's hard to tell which versions work with which
+
+---
+
+Anything we have in entire brain or project memory that we should consider adding to wisp plugin or wisp-packs?
+
+---
+
+Does this line up with the latest in agent guidance to frontier models or is that outdated brain info?
+
+---
+
+Do we deal with findings (not just entire findings but comments in PRs from humans or other agents) more proactively? When do we consider to thik deeper? 3 findings threshold seems problematic and too prescriptive
+
+---
+
+This sounds much better. Let's think holistically and comprehensively to improve it for v 5.1 across the board?
+
+---
+
+FYI we don't want to tie the core wisp-plugins into entire but maybe we enable things generically and addd more specific entire work in the packs? Maybe also add linear support?
+
+---
+
+we should tag was was supposed to be tagged as 5 and prep all the new things for 5.1
+
+---
+
+We're doing 5.1. We should have tagged 5 already no?
+
+---
+
+Let's release 5.1 and make sure all the marketplaces are up-to-date. That all our docs, readme, arch, etc are correct,

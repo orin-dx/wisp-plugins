@@ -1,0 +1,95 @@
+{
+  "cli_version": "0.14.2-nightly.202612300615.dfdbf256a",
+  "checkpoint_id": "01MBA66GVSPBJRT15KW8VHK8JD",
+  "session_id": "fe488ca1-70e7-4d4f-81a5-cfc4c89a4e05",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T03:13:40.951149Z",
+  "branch": "feat/v5.1-lockstep-packs-and-triage",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [],
+  "agent": "Antigravity",
+  "model": "",
+  "turn_id": "e12f439a4616",
+  "previous_checkpoint_id": "01MB9HXEQG452Z10D7H5FTR9N3",
+  "token_usage": {
+    "input_tokens": 975440,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3814430,
+    "output_tokens": 5671,
+    "api_call_count": 15
+  },
+  "session_token_usage": {
+    "input_tokens": 4892015,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 55577624,
+    "output_tokens": 277872,
+    "api_call_count": 242
+  },
+  "redaction": {
+    "replacements": 235,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 232,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 25
+  },
+  "summary": {
+    "intent": "Audit the wisp-plugins repo against state-of-the-art agent/software-factory practices, converge it onto a leaner architecture with vendor-neutral core and opt-in packs, and ship v5.0.0 then v5.1.0 with all marketplaces and docs correct across Claude Code, AGY, and Codex.",
+    "outcome": "Shipped P0 cleanup, lean role convergence, AGY bundle builder with hooks, and a cross-harness install setup validated on all three CLIs. v5.0.0 was tagged and published with AGY assets, and v5.1.0 (lockstep versioning, Entire/Linear/orin-house packs, proactive review triage) was prepped and opened as PR #30 with a Trail; the final release and marketplace/doc verification was still in progress.",
+    "learnings": {
+      "repo": [
+        "Local wisp-plugins checkout was stale (PR #17, v4.4.5) versus live origin/main (PR #27+), so early convergence work had to be re-ported onto a fresh branch off origin/main.",
+        "AGY loader silently skips agents that declare Claude model strings (haiku/sonnet/opus); a generated dist/agy bundle maps them to flash_lite/inherit/pro and rewrites CLAUDE_PLUGIN_ROOT paths.",
+        "AGY marketplaces require zip URL plus sha256 sources, so a release workflow (release-agy.yml) uploads per-plugin zips and an agy-marketplace.json to GitHub Releases.",
+        "Hooks (stop-check.py, pack-inject.py) take a --harness agy flag to emit AGY protojson while keeping Claude output unchanged; AGY has no SubagentHandback equivalent.",
+        "just check is the CI gate (manifests, versions, skills-doc, reference-size, adr-style, platform-limits, claude-manifests, marketplace-check, agy-check, mermaid, wiring, tests); dist/codex and dist/agy must be regenerated via just marketplace-sync and just agy-sync.",
+        "Decision: core plugins (wisp, courier, muse, mason) stay vendor-neutral; Entire, Linear, and house conventions live as opt-in packs in wisp-packs selected via Packs: in AGENTS.md.",
+        "Lockstep versioning: root marketplace.json version is the single source of truth, enforced by sync-claude-manifests.py, with a single vX.Y.Z release tag."
+      ],
+      "code": [
+        {
+          "path": "plugins/wisp-packs/packs/rust-house.md",
+          "line": 23,
+          "finding": "Typo 'failure,;' should be 'failure;'."
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "line": 187,
+          "end_line": 189,
+          "finding": "Section 6 wrongly said AGY has no hooks; AGY has Stop and SessionStart hooks, only SubagentHandback is missing."
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "line": 235,
+          "end_line": 265,
+          "finding": "Section 8 described AGY consuming plugins/ directly instead of the generated dist/agy bundle."
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "line": 352,
+          "end_line": 371,
+          "finding": "Validation table cited check-mermaid.sh (now .mjs) and omitted agy-check, adr-style and AGY/eval-runner tests."
+        }
+      ],
+      "workflow": [
+        "Running the real harness CLIs (agy plugin validate --strict, claude plugin validate, isolated-HOME codex install) caught blockers static tests missed.",
+        "Fresh-context wisp:verifier subagents receiving only a brief were used to independently check plans and results.",
+        "Fixed numeric thresholds like 'three findings' are too prescriptive; structural signals (split ownership, unmodeled state, porous boundary, colliding fixes) with batch-first triage are better.",
+        "Brain and memory harvests should be filtered against current frontier-model behavior before becoming prompt text, cutting old-model scaffolding and ceremony.",
+        "Use git tags and gh release state to verify release status rather than assuming; the user had to challenge whether v5.0.0 was already tagged."
+      ]
+    },
+    "friction": null,
+    "open_items": null
+  }
+}

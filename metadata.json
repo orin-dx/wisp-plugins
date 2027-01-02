@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.2-nightly.202612300615.dfdbf256a",
+  "checkpoint_id": "01MBA66GVSPBJRT15KW8VHK8JD",
+  "strategy": "manual-commit",
+  "branch": "feat/v5.1-lockstep-packs-and-triage",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 975440,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3814430,
+    "output_tokens": 5671,
+    "api_call_count": 15
+  },
+  "redaction": {
+    "replacements": 235,
+    "layers": {
+      "betterleaks": 3,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 232,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "written_by_commits": [
+    "84b03cf613e0fc66013787d00c7be3b5274ae80b"
+  ]
+}
