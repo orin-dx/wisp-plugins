@@ -121,7 +121,7 @@ No `<role>` or `<backstory>` section in the body (ADR 017). The frontmatter `rol
 
 - [ ] An agent's `description` names the skill that starts it, so the model reaches it through the skill and its checks run; there is no routing guard hook, and the plugin's single entry point is where routing lives
 - [ ] A new gate agent (`verdict@3`) gets a `ROUTES` entry in `shared/hooks/validate-handback.py` and the plugin registers `validate-handback.py` in `hooks/hooks.json` (ADR 012)
-- [ ] These hooks run only in Claude Code; the skill text must still state the rule for Codex and Antigravity
+- [ ] `validate-handback.py` runs only in Claude Code; AGY ships native `Stop` and `SessionStart` hooks in `dist/agy/`, and Codex has no equivalent hooks, so skill text must still state the rules for harnesses without hooks
 
 ### Tool language
 
@@ -195,7 +195,7 @@ When you add or change what an existing agent can do — a new dimension, a new 
   - SKILL.md overview, dispatch, and I/O sections
   - Narrowed or corrected capabilities, not only additions
 - [ ] Plugin `CHANGELOG.md` gets a new dated entry
-- [ ] Version bumped in `plugin.json` only (see `shared/references/delivery/changesets.md`), then `just claude-manifests-sync && just marketplace-sync` write the README, marketplace, Claude and Codex copies; a bump needs no other hand edit
+- [ ] Lockstep version bumped in `marketplace.json` (plus matching top `CHANGELOG.md` entries), then `just claude-manifests-sync && just marketplace-sync && just agy-sync` write every `plugin.json`, README, marketplace, Claude, Codex, and AGY copy; a bump needs no other hand edit
 - [ ] `mason:scaffolder` and `mason:auditor` reflect any new structural convention; capability-only changes need no Mason update
 
 This isn't automated. `mason:audit-plugin` checks structural conformance; it does not (yet) check that every downstream doc/version file was updated to match a capability change. Until it does, this checklist is the thing standing between "the agent works" and "the ecosystem knows the agent works."
@@ -220,7 +220,7 @@ This isn't automated. `mason:audit-plugin` checks structural conformance; it doe
 A release has three levels, and this marketplace installs from `main`:
 
 - **Shipped:** merged to `main` with the version bumped and the changelog entry written. Claude Code updates a plugin when its version changes, so this is what users get.
-- **Pinned:** annotated git tags: `vX.Y.Z` for the ecosystem and `<plugin>--vA.B.C` for each plugin version, all on the merged commit. They give a rollback point and an exact version to install.
+- **Pinned:** one annotated lockstep git tag `vX.Y.Z` on the merged commit. It gives a rollback point and triggers `.github/workflows/release-agy.yml` when published to attach AGY plugin zips and `agy-marketplace.json`.
 - **Announced:** a GitHub release for the ecosystem tag. Write its notes in `docs/releases/vX.Y.Z.md` (short highlights, then a pointer to the changelog); without that file the release uses the top changelog entry.
 
 After the version-bump PR merges, check out `origin/main` and run `just release --dry-run`, then `just release`. It checks the tree is clean and on `origin/main`, runs `just check`, creates and pushes the missing tags (your git configuration signs them) and creates the GitHub release. You run it, not an agent: it publishes.
