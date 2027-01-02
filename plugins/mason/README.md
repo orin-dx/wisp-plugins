@@ -1,6 +1,6 @@
 # mason — Plugin Authoring
 
-**Stage:** Meta · **Output:** plugin artifacts and evaluations · **Version:** 3.2.4
+**Stage:** Meta · **Output:** plugin artifacts and evaluations · **Version:** 5.1.0
 
 Mason scaffolds plugins, audits conformance, designs inter-agent schemas, and evaluates workflow behavior with fixed hidden-oracle fixtures.
 

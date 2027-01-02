@@ -18,9 +18,9 @@ Codex role cards are portable plugin resources. They are not TOML configuration:
 
 Codex's own custom agents are TOML files (`.codex/agents/<name>.toml` with `name`, `description` and `developer_instructions`, and optionally a model and reasoning effort). A subagent inherits the parent's sandbox and approvals, and an agent file cannot override them, so a role card cannot make a role read-only by itself: the skill states the write boundary in its delegation packet and the primary agent checks the result. Codex also starts subagents only when the skill or the user asks, so a delegating skill must say which role to start and with what packet; "when teams are available" never triggers delegation. Whether to offer an optional, non-contract generator that turns role cards into TOML for users who want named Codex agents is an open decision (proposed decision record N8).
 
-## Claude-only enforcement
+## Harness hook enforcement
 
-Two Claude Code hooks enforce rules the skill text also states: the handback validator (`shared/hooks/validate-handback.py`) checks each exit gate's `verdict@3` and the retry cap (ADR 012, ADR 015), and the routing guard (`shared/hooks/route-guard.py`) sends a direct call to a pipeline agent through its skill first. Codex and Antigravity have neither, so a Codex skill must carry the rule itself (gate rounds, escalation, behavior evidence) and cannot rely on a hook to catch a miss.
+Claude Code runs three plugin hooks (`shared/hooks/validate-handback.py` on `PreToolUse SubagentHandback`, `shared/hooks/stop-check.py` on `Stop`, and `shared/hooks/pack-inject.py` on `SessionStart`). Antigravity (AGY) runs native `Stop` (`wisp-stop-check`) and `SessionStart` (`wisp-pack-inject`) hooks via `dist/agy/plugins/*/hooks.json`, but has no `SubagentHandback` hook. Codex has none of these hooks, so Codex skills carry the gate-round, escalation, `Not verified:`, and behavior-evidence rules themselves rather than relying on a hook to catch a miss.
 
 ## Change procedure
 

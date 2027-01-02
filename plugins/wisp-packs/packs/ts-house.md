@@ -5,6 +5,7 @@ Each rule ends with what enforces it: `[lint]` a lint, format or type check, `[r
 ## Toolchain and gates
 
 - The toolchain is pinned in `.prototools` (node, pnpm, and moon where used). Install and run through it; do not bump a pin without the owner. Use `pnpm`, not npm or yarn.
+- Where `moon` is present, `moon` owns task dependencies, caching, and affected-only runs; `just` is only the human front door proxying to `moon`. Never duplicate a moon-owned command in `just` or `package.json`, and never add a verb to only one layer. `[review]`
 - A tool resolves paths from the directory it runs in. `pnpm --dir <package>` and `--filter` run from the package, so a relative path the user passed (a corpus root, an output directory) must be made absolute before the hand-off, and the oxlint Panda rules bind the config found from where oxlint runs. Run from the project root or through the repo's task runner (two caliper findings, one pages rule).
 - A pnpm script whose name is also a pnpm command runs as `pnpm run <script>`: `pnpm ci` deletes `node_modules`, `pnpm run ci` runs the repo's script.
 - Lint is oxlint with `correctness`, `suspicious`, `pedantic`, `perf` and `style` all at `error` (the same disabled-rule list in both repos; production code gets all of it). Fix the code. A rare inline disable names one rule and a reason (`// oxlint-disable-next-line <rule> -- <why>`); never a blanket disable or a config change to pass. Loosening `.oxlintrc.json` needs the owner. `[lint]`
@@ -20,7 +21,7 @@ Each rule ends with what enforces it: `[lint]` a lint, format or type check, `[r
 
 ## Tests
 
-- `vitest`. Test behavior: results, state, thrown errors, events, ordering, accessibility semantics. Do not pin incidental detail (class names, pixel values, generated output) while a design is still changing. `[review]`
+- `vitest`. Test behavior: results, state, thrown errors, events, keyboard/pointer, focus, ARIA, `data-*` state attributes, and DOM order. Never assert visual appearance (`getComputedStyle`, rects, colors, spacing, pixel values, generated CSS rules) in unit tests; mark visual criteria `verification: deferred visual` or use screenshots rather than skipped tests. `[review]`
 - Assert the exact value: `toStrictEqual`/`toBe` on the whole result, not `toBeDefined` or `toContain` on a piece. A test of "X exists" survives X holding wrong data. A test of a specified error asserts that error, and a test never reads the code under test as text.
 - Prefer a test that makes a rule a check over prose: a vocabulary or contract that must stay closed gets one small test that fails when someone adds a new case. See the exemplar.
 - A unit suite that mocks a boundary (the native binding, the network) is paired with at least one test through the real boundary; say which ran. Integration and browser suites run only when the repo says so (they may be manual).

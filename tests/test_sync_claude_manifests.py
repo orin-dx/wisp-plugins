@@ -1,4 +1,4 @@
-"""Black-box tests for the version and manifest generator in tools/sync-claude-manifests.py."""
+"""Black-box tests for the lockstep version and manifest generator in tools/sync-claude-manifests.py."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ TOOL = REPOSITORY_ROOT / "tools" / "sync-claude-manifests.py"
 
 CODEX_MANIFEST = """{
   "name": "alpha",
-  "version": "1.2.3",
+  "version": "4.0.0",
   "skills": "./skills/",
   "interface": {
     "capabilities": ["skills", "agent-teams-optional"]
@@ -32,21 +32,21 @@ class SyncClaudeManifestsTests(unittest.TestCase):
             {
                 "id": "alpha",
                 "name": "alpha",
-                "version": "1.2.3",
+                "version": "4.0.0",
                 "description": "Alpha source description.",
                 "author": {"name": "Orin DX"},
                 "skills": "./skills/",
             },
         )
-        self.write("plugins/alpha/README.md", "# alpha\n\n**Stage:** Code · **Version:** 1.2.3\n")
-        self.write("plugins/alpha/CHANGELOG.md", "# Changelog\n\n## [1.2.3] - 2026-01-01\n\n- Notes.\n\n## [1.2.2] - 2025-12-01\n")
+        self.write("plugins/alpha/README.md", "# alpha\n\n**Stage:** Code · **Version:** 4.0.0\n")
+        self.write("plugins/alpha/CHANGELOG.md", "# Changelog\n\n## [4.0.0] - 2026-01-01\n\n- Notes.\n")
         self.write("harnesses/codex/plugins/alpha/.codex-plugin/plugin.json", CODEX_MANIFEST)
         self.write_json(
             "marketplace.json",
             {
                 "name": "wisp",
                 "version": "4.0.0",
-                "plugins": [{"id": "alpha", "version": "1.2.3", "path": "./plugins/alpha", "description": "stale"}],
+                "plugins": [{"id": "alpha", "version": "4.0.0", "path": "./plugins/alpha", "description": "stale"}],
             },
         )
         self.write_json(".claude-plugin/marketplace.json", {"name": "wisp", "plugins": [{"name": "alpha", "description": "stale"}]})
@@ -93,41 +93,58 @@ class SyncClaudeManifestsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_a_plugin_missing_from_a_marketplace_or_without_a_root_version_fails(self) -> None:
-        for relative, key in (('marketplace.json', 'id'), ('.claude-plugin/marketplace.json', 'name')):
+        for relative, key in (("marketplace.json", "id"), (".claude-plugin/marketplace.json", "name")):
             with self.subTest(file=relative):
                 original = self.read(relative)
                 data = json.loads(original)
-                data['plugins'] = [entry for entry in data['plugins'] if entry[key] != 'alpha']
+                data["plugins"] = [entry for entry in data["plugins"] if entry[key] != "alpha"]
                 self.write_json(relative, data)
                 result = self.check()
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('no entry for plugin `alpha`', result.stdout)
+                self.assertIn("no entry for plugin `alpha`", result.stdout)
                 self.write(relative, original)
-        root = json.loads(self.read('marketplace.json'))
-        del root['plugins'][0]['version']
-        self.write_json('marketplace.json', root)
+        root = json.loads(self.read("marketplace.json"))
+        del root["plugins"][0]["version"]
+        self.write_json("marketplace.json", root)
         result = self.check()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('has no version', result.stdout)
+        self.assertIn("has no version", result.stdout)
 
     def test_a_marketplace_entry_without_a_plugin_fails(self) -> None:
-        data = json.loads(self.read('marketplace.json'))
-        data['plugins'].append({'id': 'ghost', 'version': '1.0.0', 'path': './plugins/ghost', 'description': 'x'})
-        self.write_json('marketplace.json', data)
+        data = json.loads(self.read("marketplace.json"))
+        data["plugins"].append({"id": "ghost", "version": "4.0.0", "path": "./plugins/ghost", "description": "x"})
+        self.write_json("marketplace.json", data)
         result = self.check()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('entry `ghost` has no plugins/ghost/plugin.json', result.stdout)
+        self.assertIn("entry `ghost` has no plugins/ghost/plugin.json", result.stdout)
 
-    def test_a_plugin_bump_reaches_every_copy_and_leaves_other_text_alone(self) -> None:
-        self.set_plugin_version("1.3.0")
+    def test_an_ecosystem_bump_reaches_every_plugin_copy_and_leaves_other_text_alone(self) -> None:
+        marketplace = json.loads(self.read("marketplace.json"))
+        marketplace["version"] = "4.1.0"
+        self.write_json("marketplace.json", marketplace)
         self.assertNotEqual(self.check().returncode, 0)
-        self.write("plugins/alpha/CHANGELOG.md", "## [1.3.0] - 2026-02-01\n")
+        self.write("CHANGELOG.md", "## [4.1.0] - 2026-02-01\n")
+        self.write("plugins/alpha/CHANGELOG.md", "## [4.1.0] - 2026-02-01\n")
         self.sync()
         self.assertEqual(self.check().returncode, 0)
-        self.assertEqual(json.loads(self.read("plugins/alpha/.claude-plugin/plugin.json"))["version"], "1.3.0")
-        self.assertEqual(json.loads(self.read("marketplace.json"))["plugins"][0]["version"], "1.3.0")
-        self.assertEqual(self.read("plugins/alpha/README.md"), "# alpha\n\n**Stage:** Code · **Version:** 1.3.0\n")
-        self.assertEqual(self.read("harnesses/codex/plugins/alpha/.codex-plugin/plugin.json"), CODEX_MANIFEST.replace("1.2.3", "1.3.0"))
+        self.assertEqual(json.loads(self.read("plugins/alpha/plugin.json"))["version"], "4.1.0")
+        self.assertEqual(json.loads(self.read("plugins/alpha/.claude-plugin/plugin.json"))["version"], "4.1.0")
+        self.assertEqual(json.loads(self.read("marketplace.json"))["plugins"][0]["version"], "4.1.0")
+        self.assertEqual(self.read("plugins/alpha/README.md"), "# alpha\n\n**Stage:** Code · **Version:** 4.1.0\n")
+        self.assertEqual(self.read("harnesses/codex/plugins/alpha/.codex-plugin/plugin.json"), CODEX_MANIFEST.replace("4.0.0", "4.1.0"))
+        self.assertEqual(
+            self.read("README.md"),
+            '<img src="https://img.shields.io/badge/Marketplace-v4.1.0-success.svg" alt="Marketplace v4.1.0" />\n',
+        )
+
+    def test_plugin_version_drift_from_marketplace_fails_check_and_is_realigned_by_sync(self) -> None:
+        self.set_plugin_version("1.2.3")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("lockstep with marketplace.json", result.stdout)
+        self.sync()
+        self.assertEqual(self.check().returncode, 0)
+        self.assertEqual(json.loads(self.read("plugins/alpha/plugin.json"))["version"], "4.0.0")
 
     def test_descriptions_come_from_the_plugin_manifest(self) -> None:
         self.assertEqual(json.loads(self.read("marketplace.json"))["plugins"][0]["description"], "Alpha source description.")
@@ -136,8 +153,8 @@ class SyncClaudeManifestsTests(unittest.TestCase):
 
     def test_a_stale_copy_fails_the_check_and_names_the_file(self) -> None:
         stale = {
-            "plugins/alpha/README.md": "# alpha\n\n**Version:** 1.2.2\n",
-            "harnesses/codex/plugins/alpha/.codex-plugin/plugin.json": CODEX_MANIFEST.replace("1.2.3", "1.2.2"),
+            "plugins/alpha/README.md": "# alpha\n\n**Version:** 3.9.0\n",
+            "harnesses/codex/plugins/alpha/.codex-plugin/plugin.json": CODEX_MANIFEST.replace("4.0.0", "3.9.0"),
         }
         for relative, content in stale.items():
             with self.subTest(file=relative):
@@ -150,18 +167,18 @@ class SyncClaudeManifestsTests(unittest.TestCase):
         for relative in ("plugins/alpha/.claude-plugin/plugin.json", "marketplace.json"):
             with self.subTest(file=relative):
                 original = self.read(relative)
-                self.write(relative, original.replace("1.2.3", "1.2.2"))
+                self.write(relative, original.replace('"version": "4.0.0"', '"version": "3.9.0"', 1) if relative == "plugins/alpha/.claude-plugin/plugin.json" else original.replace('"version": "4.0.0"', '"version": "3.9.0"'))
                 result = self.check()
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(relative, result.stdout)
                 self.write(relative, original)
 
     def test_a_disagreeing_changelog_fails_both_check_and_sync_and_is_never_rewritten(self) -> None:
-        self.write("plugins/alpha/CHANGELOG.md", "## [1.2.2] - 2025-12-01\n")
+        self.write("plugins/alpha/CHANGELOG.md", "## [3.9.0] - 2025-12-01\n")
         for result in (self.check(), self.sync()):
             self.assertEqual(result.returncode, 1)
             self.assertIn("plugins/alpha/CHANGELOG.md", result.stdout)
-        self.assertEqual(self.read("plugins/alpha/CHANGELOG.md"), "## [1.2.2] - 2025-12-01\n")
+        self.assertEqual(self.read("plugins/alpha/CHANGELOG.md"), "## [3.9.0] - 2025-12-01\n")
 
     def test_a_missing_changelog_entry_fails(self) -> None:
         self.write("plugins/alpha/CHANGELOG.md", "# Changelog\n")
@@ -172,19 +189,6 @@ class SyncClaudeManifestsTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result.returncode, 1)
         self.assertIn("no `**Version:**` line", result.stdout)
-
-    def test_the_ecosystem_version_comes_from_marketplace_json_and_rewrites_both_badge_spots(self) -> None:
-        marketplace = json.loads(self.read("marketplace.json"))
-        marketplace["version"] = "4.1.0"
-        self.write_json("marketplace.json", marketplace)
-        self.assertEqual(self.check().returncode, 1)
-        self.write("CHANGELOG.md", "## [4.1.0] - 2026-02-01\n")
-        self.sync()
-        self.assertEqual(self.check().returncode, 0)
-        self.assertEqual(
-            self.read("README.md"),
-            '<img src="https://img.shields.io/badge/Marketplace-v4.1.0-success.svg" alt="Marketplace v4.1.0" />\n',
-        )
 
     def test_a_disagreeing_ecosystem_changelog_or_badge_fails(self) -> None:
         self.write("CHANGELOG.md", "## [3.9.0] - 2025-01-01\n")

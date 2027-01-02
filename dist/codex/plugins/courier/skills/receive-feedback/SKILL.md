@@ -26,7 +26,7 @@ For each thread, include:
 - Test or inspection evidence.
 - An explicit unresolved question when the evidence does not settle the issue.
 
-Do not label comments as valid, invalid, high priority, or ready to resolve. Those are author decisions after reviewing the package.
+Do not label comments as valid, invalid, high priority, or ready to resolve. Those are author decisions after reviewing the package; once triaged, confirmed code changes go to `wisp:fix` (and contested claims to `wisp:adversary`) before drafting replies for `courier:post-review`.
 
 ## Team use
 

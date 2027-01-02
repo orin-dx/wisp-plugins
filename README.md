@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" /></a>
-  <a href="marketplace.json"><img src="https://img.shields.io/badge/Marketplace-v5.0.0-success.svg" alt="Marketplace v5.0.0" /></a>
+  <a href="marketplace.json"><img src="https://img.shields.io/badge/Marketplace-v5.1.0-success.svg" alt="Marketplace v5.1.0" /></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Docs-Architecture-informational.svg" alt="Architecture" /></a>
 </p>
 
@@ -54,16 +54,16 @@ flowchart LR
 
 ## Install
 
-### One Ecosystem, Two Harnesses
+### One Ecosystem, Three Harnesses
 
-This repository publishes the same lifecycle ecosystem to Claude Code and Codex without pretending their runtimes are interchangeable. The durable boundary is the versioned JSON artifact in `shared/schemas/`; a requirement, research report, spec, or plan can move between harnesses when it validates against the same schema.
+This repository publishes the same lifecycle ecosystem to Claude Code, Antigravity (AGY), and Codex without pretending their runtimes are interchangeable. The durable boundary is the versioned JSON artifact in `shared/schemas/`; a requirement, research report, spec, or plan can move between harnesses when it validates against the same schema.
 
-| Concern | Claude Code | Codex | Source of truth |
-| :--- | :--- | :--- | :--- |
-| Shared ID, version, author, and artifact declarations | Uses `plugins/<id>/plugin.json` | Native manifest is checked against those shared fields | `plugins/<id>/plugin.json` |
-| Workflow prompts | Skills plus specialist agent prompts | Native Codex skills | Claude: `plugins/<id>/`; Codex: `harnesses/codex/plugins/<id>/` |
-| Durable handoffs | Versioned JSON artifacts | The same versioned JSON artifacts, materialized as regular files | `shared/schemas/` |
-| Installable marketplace | Root Claude marketplace files | Root discovery manifest plus generated bundle | `.agents/plugins/marketplace.json` and `dist/codex/` |
+| Concern | Claude Code | Antigravity (AGY) | Codex | Source of truth |
+| :--- | :--- | :--- | :--- | :--- |
+| Shared ID, version, author, and artifact declarations | Uses `plugins/<id>/plugin.json` (lockstep with `marketplace.json`) | Strict generated `dist/agy/plugins/<id>/plugin.json` | Native manifest checked against shared fields | `marketplace.json` + `plugins/<id>/plugin.json` |
+| Workflow prompts | Skills plus specialist agent prompts | Generated bundle with AGY model lanes and materialized references | Native Codex skills + optional role cards | Claude/AGY: `plugins/<id>/`; Codex: `harnesses/codex/plugins/<id>/` |
+| Lifecycle hooks | `Stop`, `SessionStart`, `PreToolUse SubagentHandback` | Native `hooks.json` (`Stop` for `wisp`, `SessionStart` for `wisp-packs`) | Prompt-carried rules (no equivalent hooks) | `shared/hooks/` |
+| Installable marketplace | Root `.claude-plugin/marketplace.json` | `dist/agy/plugins/<id>/` (and release zips + `agy-marketplace.json`) | `.agents/plugins/marketplace.json` + `dist/codex/` | `tools/build-agy-plugins.py` and `tools/build-codex-marketplace.py` |
 
 `plugins/` is the authored source for the existing Claude/AGY marketplace. `harnesses/codex/plugins/<id>/` contains separately authored Codex manifests, skills, and optional resources. `harnesses/codex/catalog.json` controls marketplace order and materialized runtime files only. `tools/build-codex-marketplace.py` validates and packages those inputs into `dist/codex`, then emits `.agents/plugins/marketplace.json` at the repository root so Codex can discover the bundle from Git. Do not edit generated files by hand.
 
@@ -231,11 +231,11 @@ Shared guides live in `shared/references/`. Paths start with the decision they s
 | `hazards/` | Candidate defect signals and boundary tracing |
 | `architecture/` | Semantic models, structural causes, and remediation |
 | `verification/` | Evidence selection, project-native checks, review, and interface coverage |
-| `delivery/` | Changesets, commits, pull requests, Entire Trails, Linear coordination, and review operations |
+| `delivery/` | Changesets, commits, pull requests, and review operations |
 | `design/` | Figma MCP and Paper (`paper.design`) MCP design extraction and component contracts |
 | `authoring/` | Reader-focused prose, comments, and diagrams |
 | `evaluation/` | Hidden-oracle behavioral comparison |
-| `workspace/` | Persisted artifact locations and Entire Graph/Brain integration |
+| `workspace/` | Persisted artifact locations and workspace conventions |
 | `tooling/` | Repository tool preferences |
 
 See [`shared/references/README.md`](./shared/references/README.md) for the maintainer map.

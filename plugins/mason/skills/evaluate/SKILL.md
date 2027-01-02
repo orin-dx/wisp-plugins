@@ -29,7 +29,6 @@ Run single-agent and team modes only when supported. Record unavailable modes as
 ## Contracts
 
 - Protocol: `${CLAUDE_PLUGIN_ROOT}/shared/references/evaluation/behavioral.md`
-- Checkpoint provenance (when Entire is present): `${CLAUDE_PLUGIN_ROOT}/shared/references/workspace/entire.md`
 - Run evidence: `${CLAUDE_PLUGIN_ROOT}/shared/schemas/evaluation-run@1.json`
 - Output: `${CLAUDE_PLUGIN_ROOT}/shared/schemas/harness-evaluation@2.json`
 - Fixtures: `tests/fixtures/behavioral/`

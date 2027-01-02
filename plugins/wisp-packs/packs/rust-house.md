@@ -14,7 +14,13 @@ Each rule ends with what enforces it: `[lint]` a lint or CI job, `[type]` the sh
 - No `_` arm on a match over an enum this workspace owns; a compile error on a new variant is the point. Prefer `match` over `matches!` for the same reason. `[review]` (clippy cannot scope the lint to owned enums, so it is off.)
 - Make the wrong thing unrepresentable before testing for it. Use the first rung that works: a type or private constructor; an exhaustive match; a lint already in the workspace table; one small test of observable behavior; nothing. Delete a check a type now covers before adding another. `[type]`
 - Newtype where a bare type allows confusion; an enum instead of a `bool` parameter that hides intent; destructure structs explicitly so a new field is a compile error.
-- `pub(crate)` for implementation modules, `pub` only for the consumer API. A new `pub` type derives `Debug`, implements `Display` when it appears in output and `Error` when it is a failure,; `#[must_use]` goes on functions whose result must not be dropped.
+- `pub(crate)` for implementation modules, `pub` only for the consumer API. A new `pub` type derives `Debug`, implements `Display` when it appears in output and `Error` when it is a failure; `#[must_use]` goes on functions whose result must not be dropped.
+- Core vs. output layer separation: core crates return fully owned domain types and raw counts only—no `Serialize` wire shapes, no pre-rendered truncation strings, no terminal/display code, and no arena-borrowed parser lifetimes escaping parse functions. `[type]` `[review]`
+- Order and thread determinism: sort before emitting and never depend on filesystem walk order or thread count. `[review]`
+- Atomic file writes: write to a temporary file in the same directory and rename, skipping the write when LF-normalized content is unchanged. `[review]`
+- License boundaries: where a workspace separates permissive (`MIT`) core/model/graph crates from `FSL-1.1-MIT` crates, the permissive crates must never gain an FSL runtime dependency. `[lint]` `deny.toml` or workspace license check.
+- NAPI-RS boundary safety: every NAPI export runs inside panic containment (`#[napi(catch_unwind)]` or equivalent), and any `unsafe` is strictly confined to the NAPI boundary. `[review]`
+- Agent-facing CLI output: where `michi-core` is declared, use it for TOON lists, structured agent errors, and hints rather than hand-rolling them. `[review]`
 - Wire or don't define: a new abstraction or helper has a real call site in the same change, and a new shared helper migrates every call site or the rest are tracked. `[review]`
 - Internal hot-path maps are `FxHashMap`/`FxHashSet`; anything serialized is a `BTreeMap` so output order is deterministic. Paths are `camino::Utf8Path` unless a path may not be UTF-8. (caliper and monokl state both; callisto uses `IndexMap` and `std::path`, so apply them only where the repo already does.) `[review]`
 - Prefer a crate already in `Cargo.lock` over a hand-written grammar: `semver`, `thiserror`/`miette`, `clap` derive, `serde`, `insta`. A dependency is added to a crate only when its code uses it, and its version is pinned once in `[workspace.dependencies]`. `[lint]` `cargo machete`, `cargo deny` where declared.
@@ -26,7 +32,7 @@ Each rule ends with what enforces it: `[lint]` a lint or CI job, `[type]` the sh
 - A test of a specified failure asserts that failure (the diagnostic code, the exit code), not only "it failed": any other failure would pass. A stub applies the logic it replaces (a fake `gh` that ignores `--jq` leaves the filter untested). A test never reads the code under test as text, and never mirrors the implementation's own constants back at it.
 - Snapshots (`insta`): accept a change only after confirming the new output is correct, not merely different.
 - Tests earn their place by covering a behavior, edge or error state, not a line. Do not scan source text for strings that code can expose directly. Do not keep hand-maintained lists that mirror code or config (error codes, command names, the crates a release script loops over, option keys): derive them from the type or the config that owns them, and state a fact in one place.
-- Tests run with the repo's runner (`cargo nextest` plus doctests where declared). Coverage thresholds belong to the repo's recipe; never lower one to pass. `[lint]`
+- Tests run with the repo's runner (`cargo nextest` plus doctests where declared). Unit tests live in `<module>/tests.rs` behind `#[cfg(test)] mod tests;`, never inline; binary and public-API integration tests live in `crates/*/tests/`. Coverage thresholds belong to the repo's recipe; never lower one to pass. `[lint]`
 
 ## Fixing a bug
 
